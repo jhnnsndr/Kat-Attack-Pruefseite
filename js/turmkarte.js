@@ -42,7 +42,8 @@
   // Die gemalten Levelsteine (Johannes 27.12.) sind selbst die erste Stufe ihrer Station und tragen deren Zahl, das Kätzchen steht davor; die Fackel steckt am Ende der Station. Bild: tools/turm/steine.py
   const stein = (t, art) => { const S = STUFE[t.von], x = S.x - S.dr * 10, i = TEILE.indexOf(t);
     return `<button type="button" class="tk-stein ${art}" data-kd="${t.id}" aria-label="${esc(t.st.titel)}, ${CA.starsOf(t.id)} von 3 Sternen${art === 'zu' ? ' (noch zu)' : ''}" style="left:${x - 44}px;top:${S.y - 85}px"><i style="background-position:${i * 100 / 3}% 0"></i><b>${t.von}</b></button><span class="tk-name ${art}" data-kd="${t.id}" aria-hidden="true" style="left:${S.x - S.dr * 52}px;top:${S.y - [82, 74, 70, 86][i]}px"><b>${esc(t.st.boss ? 'Prüfung' : t.st.titel)}</b><span class="tk-sterne">${art === 'zu' ? '🔒' : [1, 2, 3].map(j => `<i class="${j <= CA.starsOf(t.id) ? 'da' : ''}">★</i>`).join('')}</span></span>`; };
-  const BOOT = (x, y, g, sp, w) => `<span class="tk-boot" style="left:${x}px;top:${y}px;--w:${w}px"><svg width="${g}" height="${g}" viewBox="0 0 100 100" aria-hidden="true"${sp ? ' style="transform:scaleX(-1)"' : ''}><path d="M50 10v58" stroke="#17121A" stroke-width="5"/><path d="M54 14c26 12 32 30 30 46H54z" fill="#FFF6E2" stroke="#17121A" stroke-width="3.5" stroke-linejoin="round"/><path d="M46 22C30 32 24 46 22 60h24z" fill="#D2453A" stroke="#17121A" stroke-width="3.5" stroke-linejoin="round"/><path d="M8 66h84c-4 16-12 24-22 24H28C18 90 11 82 8 66z" fill="#A8642F" stroke="#17121A" stroke-width="3.5" stroke-linejoin="round"/><path d="M12 74h76" stroke="#E0AC6B" stroke-width="4"/><circle cx="87" cy="58" r="6" fill="#FFE27A" stroke="#17121A" stroke-width="2.5"/></svg></span>`;
+// Flosses Flotte kommt heim (Bild: tools/turm/boote.py): x, y = Mitte der Wasserlinie, b = Breite, sp = nach links, w = Anfahrt, d = Verzögerung
+  const BOOT = (n, x, y, b, sp, w, d) => `<span class="tk-boot${n ? '' : ' flosse'}"${n ? '' : ' data-flosse="1"'} style="left:${x - b / 2}px;top:${y - b * .79}px;width:${b}px;height:${b * .857}px;--w:${w}px;animation-delay:${d}s"><i class="${sp ? 'sp' : ''}" style="background-position:${n * 50}% 0;animation-delay:${-n * .9}s"></i>${n ? '' : `<em>Ahoi!</em>${[0, 1, 2, 3, 4].map(k => `<u style="animation-delay:${k * .75}s;--g:${10 + k * 5 % 13}px;--q:${(k % 3 - 1) * 16}px"></u>`).join('')}`}</span>`;
   function welt(k, an, hell, ruht) { // k = Stufe des Kätzchens, an(id) = Fackel brennt, hell = Laterne brennt
     const z = ziel(), F = TEILE.filter(t => t.id !== 'k5-boss').map(t => fackel(t, an(t.id))), O = ORT(k), T = z && !hell && !ruht ? teil(z) : null;
     let tritte = '', steine = '', figuren = ''; const erste = TEILE.map(t => t.von);
@@ -50,7 +51,7 @@
     TEILE.forEach(t => { steine += stein(t, da(t.id) && (an(t.id) || hell) ? 'fertig' : T === t ? 'jetzt' : offen(t.id) ? '' : 'zu'); for (let i = t.von + 1; i <= t.bis; i++) { const S = STUFE[i], art = da(t.id) && (an(t.id) || hell) ? 'fertig' : T === t ? 'jetzt' : offen(t.id) ? '' : 'zu'; tritte += `<i class="tk-tritt ${art}" data-kd="${t.id}" data-stufe="${i}" style="left:${S.x - S.b / 2 - 3}px;top:${S.y - 3}px;width:${S.b + 6}px;background-position:${-(S.x - S.b / 2 - 3)}px ${-(S.y - 3)}px"></i>`; } });
     return `<div class="tk-himmel"></div><div class="tk-turm"></div><div class="tk-lichter">${F.map(f => f.licht).join('')}</div>
       <span class="tk-tuer"><i></i></span><div class="tk-laterne" aria-hidden="true"><i class="tk-strahl l"></i><i class="tk-strahl r"></i><i class="tk-glas"></i><i class="tk-schein"></i></div>
-      <div class="tk-boote" aria-hidden="true">${BOOT(-250, 1470, 170, false, -420)}${BOOT(20, 1590, 150, false, -520)}${BOOT(1090, 1500, 165, true, 460)}</div>
+      <div class="tk-boote" aria-hidden="true">${BOOT(1, 965, 1480, 235, true, 620, .2)}${BOOT(2, 1140, 1595, 270, true, 760, .5)}${BOOT(0, -45, 1592, 440, false, -820, 0)}</div>
       ${tritte}${F.map(f => f.stab).join('')}${steine}${figuren}<span class="tk-katze" aria-hidden="true" style="left:${O.x}px;top:${O.y}px;--h:${O.h}px"><img src="bilder/kaetzchen-${kz()}.png?v=1" alt="" draggable="false"></span>`;
   }
   function tafel() { // nur die Stockwerke (Johannes 27.12.); die Level öffnet man über die Steine im Turm
@@ -110,7 +111,7 @@
   async function laterne() { // nach der Prüfung, einmal: die letzten fünf Stufen, das Licht, die Boote
     const nummer = ++lauf, gilt = () => nummer === lauf && !!$('#app .tk-welt'); I.markSeen('k5-karte-laterne');
     await warte(700); if (!gilt()) return; await huepfe(17, 22, gilt); if (!gilt()) return;
-    stelle(22); $('#app .tk-welt').classList.add('hell'); pose('jubelt'); satz = ''; $('#kd-mira').textContent = text(); kamera(true); sprich(text()); $('#app .tk-stein[data-kd="k5-boss"]').className = 'tk-stein fertig'; await warte(1500); if (!gilt()) return; ebene = GANZ; tafelNeu(); kamera(true); await warte(3400); if (gilt()) pose('');
+    stelle(22); $('#app .tk-welt').classList.add('hell'); pose('jubelt'); satz = ''; $('#kd-mira').textContent = text(); kamera(true); sprich(text()); $('#app .tk-stein[data-kd="k5-boss"]').className = 'tk-stein fertig'; await warte(1500); if (!gilt()) return; ebene = GANZ; tafelNeu(); kamera(true); await warte(4700); if (gilt()) pose('');
   }
   async function tuer() { // Kapitelanfang: draußen vor der Tür, die Tür geht auf, das Kätzchen geht hinein
     const nummer = ++lauf, gilt = () => nummer === lauf && !!$('#app .tk-welt'), e = katze(); I.markSeen('k5-karte-tuer');
@@ -154,6 +155,7 @@
   }
   function klick(e) {
     if (e.target.closest('#tk-weiter')) { lauf++; return CA.showHome(); }
+    const fl = e.target.closest('[data-flosse]'); if (fl) { fl.classList.remove('huepft'); void fl.offsetWidth; fl.classList.add('huepft'); return; } // Flosse antippen: Er grüßt noch einmal
     const p = e.target.closest('[data-ebene]'); if (p) { if (!p.disabled) fahre(+p.dataset.ebene); return; }
     const b = e.target.closest('[data-kd]'); if (!b) return; const id = b.dataset.kd;
     if (!offen(id)) {

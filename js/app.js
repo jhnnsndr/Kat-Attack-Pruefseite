@@ -551,12 +551,13 @@
     $('#kz-name').addEventListener('keydown', e => { if (e.key === 'Enter') $('#kz-los').click(); });
     window.scrollTo(0, 0);
   }
-  // Lehrkraft 23.12.: Das Kätzchen sitzt bei jedem Besuch woanders: im Karton, auf dem Schrank oder auf dem Katzenbaum
-  const PLAETZE = ['karton', 'schrank', 'baum'];
+  // Lehrkraft 23.12.: Das Kätzchen sitzt bei jedem Besuch woanders: im Karton, auf dem Schrank oder auf der Fensterbank
+  // Seit dem Fensterplatz (27.12.) liegt es am liebsten auf der Bank am Fenster; abends und nachts schläft es dort eingerollt
+  const PLAETZE = ['karton', 'schrank', 'bank', 'bank'];
   let platz = null;
   function katzenPlatz() { const frei = PLAETZE.filter(p => p !== platz); return (platz = frei[Math.floor(Math.random() * frei.length)]); }
-  // Haltung je Platz: im Karton sitzt es, auf dem Schrank liegt es ausgestreckt, auf dem Katzenbaum schläft es eingerollt (oder sitzt)
-  const katzenHaltung = p => p === 'schrank' ? 'lang' : p === 'baum' && Math.random() < .7 ? 'rolle' : 'sitzt';
+  // Haltung je Platz: im Karton sitzt es, auf dem Schrank liegt es ausgestreckt, auf der Fensterbank schläft es eingerollt (oder sitzt)
+  const katzenHaltung = p => p === 'schrank' ? 'lang' : p === 'bank' && Math.random() < (CatAttack.fenster && /abend|nacht/.test(CatAttack.fenster.zeit()) ? 1 : .45) ? 'rolle' : 'sitzt';
   function katzeLegen(k, haltung) {
     k.dataset.haltung = haltung;
     k.querySelector('.kz-figur > img').src = `bilder/kaetzchen-${variante().id || 'rot'}${haltung === 'sitzt' ? '.png' : '-' + haltung + '.webp'}?v=1`;
@@ -565,7 +566,7 @@
   function gruss() {
     if (!seen('gruss-offen') || seen('gruss-da')) return '';
     const kurz = !!seen('gruss-kurz'), name = katze().name; markSeen('gruss-da');
-    const text = kurz ? 'Tippe auf die Landkarte! Deinen ersten Orden kannst du im Katzendorf gewinnen.' : 'Für das große Katzenturnier brauchst du elf Orden. Deinen ersten kannst du im Katzendorf gewinnen.';
+    const text = kurz ? 'Tippe auf das Fenster! Deinen ersten Orden kannst du im Katzendorf gewinnen.' : 'Für das große Katzenturnier brauchst du elf Orden. Deinen ersten kannst du im Katzendorf gewinnen.';
     return `<div class="bubble zimmer-gruss" data-spruch="zimmer-gruss${kurz ? '-kurz' : ''}"><span class="avatar" style="${window.kopfStil(SPRECHER.mira, true)}">${window.kopfText(SPRECHER.mira, true)}</span><div><b>${SPRECHER.mira.name}</b><p>Willkommen${name ? ', ' + escHtml(name) : ''}! ${text}</p></div>${speakBtn()}</div>`;
   }
   function showZimmer(opts) {
@@ -575,27 +576,49 @@
     const neuOrden = hat.some(o => !(progress.ordenGesehen || []).includes(o.kap));
     const neuOrt = !!n && n.ci > (progress.karteGesehen || 0);
     const schild = namensschild(), hallo = gruss(), ankunft = !!(opts && opts.ankunft);
+    // Nur eine Sache leuchtet: erst der neue Orden, dann der neue Ort, dann der Schrank (beim Gruß immer das Fenster)
+    const blickfang = hallo ? 'karte' : neuOrden ? 'regal' : neuOrt ? 'karte' : schrankNeu() ? 'schrank' : '';
+    const raumBild = b => (window.PRUEF_BILD || {})[b] || `bilder/${b}.webp?v=1`;
     const ziel = n ? `${n.ch.name} · ${demoOffen(n.st) ? n.st.demoTitel : n.st.titel}` : NUR_K1 ? 'Kapitel 1 geschafft! Auf der Landkarte kannst du alles wiederholen.' : 'Alles geschafft! Auf der Landkarte kannst du alles wiederholen.';
     app.innerHTML = `<div class="home zimmer${hallo ? ' mit-gruss' : ''}">
       <div class="zimmer-kopf${kapitelGeschafft(KAPITEL[0]) ? ' filme' : ''}"><h1>Mein Zimmer</h1><button class="linkbtn" id="z-vorspann">▶ Vorspann${kapitelGeschafft(KAPITEL[0]) ? '' : ' ansehen'}</button>${window.Vorspann && kapitelGeschafft(KAPITEL[0]) ? '<button class="linkbtn" id="z-hafenfilm">▶ Hafenfilm</button>' : ''}<button class="linkbtn" id="z-lehrkraft">Lehrkraft</button></div>${hallo}
-      <div class="raum">
-        <button class="objekt schrank${schrankNeu() ? ' neu' : ''}" id="z-schrank"><span class="schildchen"><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small></span>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <button class="objekt karte${neuOrt || hallo ? ' neu' : ''}" id="z-karte"><span class="wandkarte" id="z-karte-bild" aria-hidden="true"></span><span class="schildchen"><b>Landkarte</b><small>${n ? '<span class="ort-vor">Nächster Ort: </span>' + n.ch.name.replace(/^(Das|Der|Die) /, '') : NUR_K1 ? 'Katzendorf geschafft' : 'Alle Orte geschafft'}</small></span>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <button class="objekt regal-moebel${neuOrden ? ' neu' : ''}" id="z-regal"><span class="regal-faecher" aria-hidden="true">${ORDEN.map(o => ordenHat(o) ? `<i class="da${ordenGold(o) ? ' gold' : ''}">${ordenBild(o, ordenGold(o))}</i>` : '<i></i>').join('')}${pokalGewonnen() ? `<i class="pokal-da">${POKAL_BILD}</i>` : '<i></i>'}</span><span class="schildchen"><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small></span>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</button>
-        <img class="karton hinten" src="bilder/karton-hinten.webp?v=1" alt="" draggable="false"><button type="button" class="mein-kaetzchen" id="z-katze" data-platz="${ankunft ? (platz = 'karton') : katzenPlatz()}" aria-label="Dein Kätzchen: antippen, dann hüpft es weiter">${fellHtml(variante(), 'gross', trageHtml(getragen()))}</button><img class="karton vorn" src="bilder/karton-vorn.webp?v=1" alt="" draggable="false">${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}
+      <div class="raum" data-neu="${blickfang}"${CatAttack.fenster ? ` data-zeit="${CatAttack.fenster.zeit()}"` : ''}>
+        ${CatAttack.fenster ? CatAttack.fenster.html() : ''}<picture class="zi-bild"><source media="(min-aspect-ratio: 1/1)" srcset="${raumBild('zimmer-breit')}"><img src="${raumBild('zimmer-hoch')}" alt="" draggable="false"></picture>
+        <button class="objekt karte${neuOrt || hallo ? ' neu' : ''}" id="z-karte"><span class="schildchen"><b>Fenster</b><small>${n ? '<span class="ort-vor">Nächster Ort: </span>' + n.ch.name.replace(/^(Das|Der|Die) /, '') : NUR_K1 ? 'Katzendorf geschafft' : 'Alle Orte geschafft'}</small>${neuOrt ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
+        <button class="objekt schrank${schrankNeu() ? ' neu' : ''}" id="z-schrank"><i class="zi-moebel" style="background-image:url(${raumBild('zimmer-moebel')})"></i><span class="schildchen"><b>Schrank</b><small>${ERINNERUNGEN.some(erinnerungHat) ? 'Erinnerungsstücke' : 'Aussehen'}</small>${schrankNeu() ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
+        <button class="objekt regal-moebel${neuOrden ? ' neu' : ''}" id="z-regal"><i class="zi-moebel" style="background-image:url(${raumBild('zimmer-moebel')})"></i><span class="regal-faecher" aria-hidden="true">${ORDEN.map(o => ordenHat(o) ? `<i class="da${ordenGold(o) ? ' gold' : ''}">${ordenBild(o, ordenGold(o))}</i>` : '<i></i>').join('')}${pokalGewonnen() ? `<i class="pokal-da">${POKAL_BILD}</i>` : '<i></i>'}</span><span class="schildchen"><b>Regal</b><small>${hat.length} von ${ORDEN.length} Orden</small>${neuOrden ? '<span class="neu-mark">Neu!</span>' : ''}</span></button>
+        <img class="karton hinten" src="bilder/karton-hinten.webp?v=1" alt="" draggable="false"><button type="button" class="mein-kaetzchen" id="z-katze" data-platz="${ankunft ? (platz = 'karton') : katzenPlatz()}" aria-label="Dein Kätzchen: antippen, dann hüpft es weiter">${fellHtml(variante(), 'gross', trageHtml(getragen()))}</button><img class="karton vorn" src="bilder/karton-vorn.webp?v=1" alt="" draggable="false">
+        <span class="zi-sonne" aria-hidden="true"></span><span class="zi-licht" aria-hidden="true"></span>${schild ? `<div class="namensschild">${escHtml(schild)}</div>` : ''}
       </div>
       <button class="btn primary weiterlernen" id="z-weiter"><span>▶ Weiterlernen</span><small>${escHtml(ziel)}</small></button>
     </div>`;
-    if (CatAttack.weltkarte) CatAttack.weltkarte.wandkarte();
+    if (CatAttack.fenster) CatAttack.fenster.probeKnopf($('.raum'));
+    const sprungbild = new Image(); sprungbild.src = `bilder/kz-${variante().id || 'rot'}-jubelt.webp?v=1`; // liegt bereit, wenn das Kätzchen aus dem Fenster springt
     const kz = $('#z-katze'); let landung = null;
     katzeLegen(kz, katzenHaltung(platz));
+    // Kiste (Lehrkraft 27.12., ein Gag): Manchmal schauen nur die Ohren heraus. Beim Antippen schießt das Kätzchen heraus und erschrickt vor sich selbst.
+    const ducken = () => { if (kz.isConnected && kz.dataset.platz === 'karton') kz.classList.add('ohren'); };
+    if (platz === 'karton' && !ankunft && !hallo && Math.random() < .6) ducken();
+    const schreck = new Image(); schreck.src = `bilder/kz-${variante().id || 'rot'}-staunt.webp?v=1`;
+    const erschrecken = () => { // true: der Schreck läuft, danach hüpft es weiter
+      if (!kz.classList.contains('ohren') || !kz.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return false;
+      kz.classList.remove('ohren'); kz.classList.add('springt', 'schreck'); kz.querySelector('.kz-figur > img').src = schreck.src;
+      landung = setTimeout(() => { kz.classList.remove('springt', 'schreck'); if (kz.isConnected) kz.click(); }, 950);
+      return true;
+    };
     kz.addEventListener('click', () => { // aufwachen, hüpfen, am neuen Platz wieder hinlegen
-      clearTimeout(landung); kz.classList.remove('huepft'); void kz.offsetWidth;
+      if (kz.classList.contains('schreck') || erschrecken()) return;
+      clearTimeout(landung); kz.classList.remove('huepft', 'ohren'); void kz.offsetWidth;
       katzeLegen(kz, 'sitzt'); kz.dataset.platz = katzenPlatz(); kz.classList.add('huepft');
-      const h = katzenHaltung(platz); landung = setTimeout(() => { if (kz.isConnected) katzeLegen(kz, h); }, 900);
+      const h = katzenHaltung(platz); landung = setTimeout(() => { if (kz.isConnected) katzeLegen(kz, h); if (platz === 'karton' && Math.random() < .7) landung = setTimeout(ducken, 1100); }, 900);
     });
     $('#z-weiter').addEventListener('click', () => { if (n) openStation(n.ci, n.i); else showHome(); });
-    $('#z-karte').addEventListener('click', () => showHome({ zoom: true }));
+    $('#z-karte').addEventListener('click', () => {
+      const hin = () => showHome({ zoom: true }); if (!CatAttack.fenster) return hin();
+      clearTimeout(landung); kz.classList.remove('ohren', 'schreck'); stopSpeak(); if (window.STIMME) STIMME.still();
+      const b = kz.querySelector('.kz-figur > img'); if (kz.animate) { kz.dataset.haltung = 'sitzt'; b.src = sprungbild.src; }
+      CatAttack.fenster.sprung(hin);
+    });
     $('#z-schrank').addEventListener('click', () => showWahl(false));
     $('#z-vorspann').addEventListener('click', vorspann); // Wiederholung: danach ist das Zimmer unverändert da
     const hf = $('#z-hafenfilm'); if (hf) hf.addEventListener('click', () => { stopSpeak(); Vorspann.spiele('hafen'); });

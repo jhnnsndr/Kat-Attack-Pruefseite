@@ -9,7 +9,7 @@ aendere('js/app.js', [["const KEY = 'catattack-rohbau-v1';", "const KEY = 'catat
   ['const TEST = TEST_GEWUENSCHT && lehrer;', 'const TEST = true; // Prüfseite: alles offen, mit dem Knopf ✓ „geschafft“']]);
 const stand = new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 let h = fs.readFileSync(path.join(z, 'index.html'), 'utf8').replace(/<title>[^<]*<\/title>/, '<title>Kat-Attack · Prüfseite</title>').replace(/window\.KAT_FORTSETZUNG = true;/, 'window.KAT_FORTSETZUNG = false;');
-h = h.replace('</head>', `<meta name="robots" content="noindex, nofollow">\n<meta name="stand" content="${stand}">\n</head>`); fs.writeFileSync(path.join(z, 'index.html'), h);
+h = h.replace(/(<meta charset=[^>]*>)/, `$1\n<meta name="robots" content="noindex, nofollow"><meta name="stand" content="${stand}">`); fs.writeFileSync(path.join(z, 'index.html'), h);
 fs.writeFileSync(path.join(z, '.nojekyll'), '');
 fs.writeFileSync(path.join(z, 'README.md'), `# Kat-Attack · Prüfseite\n\nHier liegt der neueste Stand zum Ausprobieren, auch Unfertiges. Alle Kapitel sind offen, der Spielstand ist vom richtigen Spiel getrennt.\n\nStand: ${stand} Uhr. Das richtige Spiel liegt in \`shlosbergmikhail-ship-it/Kat-Attack\`. Diese Seite wird daraus neu gebaut und nicht von Hand geändert.\n`);
 console.log('fertig', stand);

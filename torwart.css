@@ -1,0 +1,28 @@
+/* Tatze im Tor und Du stürmst (js/torwart.js, js/sturm.js): das normale Brett als Rasen, dazu ein Tor am Brettrand. --ab = Brettbreite */
+[data-welt="arena"]:has(.ti-platz) { --ab: min(96vw, calc((100vh - 290px) * .885), 600px); }
+@supports (height: 100dvh) { [data-welt="arena"]:has(.ti-platz) { --ab: min(96vw, calc((100dvh - 290px) * .885), 600px); } }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { [data-welt="arena"]:has(.ti-platz) { --ab: min(calc((100vh - 96px) * .885), 56vw, 660px); } }
+.ti-platz { --tor: calc(var(--ab) * .115); position: relative; width: var(--ab); margin: 0 auto 9px; }
+.app.station-view[data-welt="arena"] .ti-platz .board { margin: 0; box-shadow: none; border-radius: 16px 16px 0 0; } .app.station-view[data-welt="arena"] .ti-platz.sturm .board { border-radius: 0 0 16px 16px; }
+.ti-platz { filter: drop-shadow(0 7px 0 #4A2A14); }
+.ti-platz .sq.light { background: #A9D79B; } .ti-platz .sq.dark { background: #74B585; } .app .ti-platz .co { color: #1F4A33 !important; }
+.ti-platz:not(.sturm) .sq:nth-child(-n+40).light { background: #93C48B; } .ti-platz:not(.sturm) .sq:nth-child(-n+40).dark { background: #63A277; } /* außerhalb des Strafraums dunkler */
+.ti-platz .piece[data-p="p"], .ti-platz.sturm .piece[data-p="P"] { animation: ti-kommt .3s ease-out; }
+.ti-platz .piece[data-p="p"]::after, .ti-platz.sturm .piece[data-p="P"]::after { content: ''; position: absolute; right: 2%; bottom: 0; width: 38%; height: 38%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' stroke='%2326323b' stroke-width='3' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23fffdf6'/%3E%3Cpath d='M32 20 44 29 39 42H25L20 29Z M5 23 14 23 16 12 11 13Z M26 4 32 10 39 4Z M50 12 50 23 59 24Z M9 49 20 49 22 59Z M43 59 44 49 55 49Z' fill='%2326323b'/%3E%3C/svg%3E") center / contain no-repeat; }
+.ti-platz .sq.m-rot.m-dot::after { background: #E0563F; } .ti-platz .sq.m-rot.m-cap::after { border-color: #D8452E; }
+.ti-raum { position: absolute; left: 0; right: 0; bottom: 0; height: 37.5%; border: .8cqw solid #FFFDF6; border-bottom: 0; pointer-events: none; z-index: 2; }
+.ti-raum::before { content: ''; position: absolute; left: 35%; bottom: 100%; width: 30%; height: 25%; border: .8cqw solid #FFFDF6; border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; } .ti-platz.sturm .ti-raum { display: none; }
+.ti-tor { position: relative; box-sizing: border-box; width: 100%; height: var(--tor); border: 5px solid #FFFDF6; border-top: 0; border-radius: 0 0 14px 14px; outline: 3px solid #4A2A14; outline-offset: -1px; background: #2F5B50; }
+.ti-platz.sturm .ti-tor { border-top: 5px solid #FFFDF6; border-bottom: 0; border-radius: 14px 14px 0 0; }
+.ti-netz-box { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.ti-tatze { position: absolute; left: 50%; bottom: -4%; height: 104%; transform: translateX(-50%); }
+.ti-netz { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .42) 0 1.5px, transparent 1.5px calc(var(--tor) * .2)), repeating-linear-gradient(-45deg, rgba(255, 255, 255, .42) 0 1.5px, transparent 1.5px calc(var(--tor) * .2)); }
+.ti-ball { position: absolute; left: calc(var(--c) * 12.5%); top: 0; width: 12.5%; height: 100%; display: grid; place-items: center; z-index: 5; transform: translateY(-115%); transition: transform .45s ease-out, left .45s ease-out; } .ti-platz.sturm .ti-ball { transform: translateY(115%); } .ti-platz .ti-ball.drin { transform: none; }
+.ti-ball svg { height: 62%; } .ti-weg { position: absolute; width: 12.5%; height: 12.5%; display: grid; place-items: center; z-index: 5; pointer-events: none; } .ti-weg svg { width: 42%; animation: ti-weg .45s ease-out forwards; }
+.ti-platz.jubel .ti-netz { animation: ti-netz .5s ease-out 2; } .ti-platz.jubel .ti-tatze { animation: ti-staunt .5s ease-in-out 2; }
+@keyframes ti-kommt { from { opacity: 0; } }
+@keyframes ti-weg { to { transform: translate(110%, -300%) scale(.8) rotate(200deg); opacity: 0; } }
+@keyframes ti-netz { 30% { transform: translateY(-12%) scale(1.04); } }
+@keyframes ti-staunt { 50% { transform: translateX(-50%) translateY(-8%) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .ti-platz .piece, .ti-weg svg, .ti-platz.jubel .ti-netz, .ti-platz.jubel .ti-tatze { animation: none !important; } .ti-ball { transition: none; } }
+.ti-platz .sq.m-hint { box-shadow: inset 0 0 0 .6cqw #FFFDF6, inset 0 0 0 100px rgba(14, 112, 44, .8); } /* Tipp: auf dem Rasen kräftigeres Grün mit weißem Rand */

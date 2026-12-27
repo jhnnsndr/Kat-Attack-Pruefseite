@@ -1,0 +1,284 @@
+/* ===== Kulissen für die kleinen Spiele (23.12.2026): jedes Spiel hat seine eigene Welt. Bilder aus Scenario, bilder/spiel-….webp =====
+   app.js setzt data-kulisse beim Öffnen einer Station. Die Feldfarben des Bretts bleiben überall gleich. */
+.app.station-view[data-kulisse] { background: transparent; box-shadow: none; isolation: isolate; min-height: 100vh; }
+.app.station-view[data-kulisse]::before { content: ''; position: fixed; inset: 0; z-index: -1; background: #E9D3A6 var(--kulisse) center bottom / cover no-repeat; pointer-events: none; }
+[data-kulisse="disco"] { --kulisse: url(bilder/spiel-disco.webp); --rahmen: #4B2C6B; --rand: #1E1233; }
+[data-kulisse="wiese"] { --kulisse: url(bilder/spiel-wiese.webp); }
+[data-kulisse="baeckerei"] { --kulisse: url(bilder/spiel-baeckerei.webp); --rahmen: #A9ABB0; --rand: #4A4C52; }
+[data-kulisse="stall"] { --kulisse: url(bilder/spiel-stall.webp); --rahmen: #6E8B3D; --rand: #33451A; }
+[data-kulisse="putz"] { --kulisse: url(bilder/spiel-putz.webp); }
+[data-kulisse="thron"] { --kulisse: url(bilder/spiel-thron.webp); --rahmen: #D9A62E; --rand: #6B3F0E; }
+[data-kulisse="keller"] { --kulisse: url(bilder/spiel-keller.webp); --rahmen: #6A625C; --rand: #26211E; }
+[data-kulisse="beben"] { --kulisse: url(bilder/spiel-beben.webp); }
+[data-kulisse="hafen"] { --kulisse: url(bilder/spiel-hafen.webp); }
+[data-kulisse="lorenbahn"] { --kulisse: url(bilder/spiel-lorenbahn.webp); }
+[data-kulisse="seilbahn"] { --kulisse: url(bilder/spiel-seilbahn.webp); --rahmen: #5F7F3A; --rand: #2F431B; }
+[data-kulisse="karussell"] { --kulisse: url(bilder/spiel-karussell.webp); --rahmen: #8A2B3C; --rand: #45121C; }
+[data-kulisse="schneckengarten"] { --kulisse: url(bilder/spiel-schneckengarten.webp); --rahmen: #75579B; --rand: #3A2852; }
+[data-kulisse="burghof"] { --kulisse: url(bilder/spiel-burghof.webp); }
+[data-kulisse="dorfplatz"] { --kulisse: url(bilder/spiel-dorfplatz.webp); }
+[data-kulisse="pruefung"] { --kulisse: url(bilder/spiel-pruefung.webp); --rahmen: #A8322F; --rand: #4F1212; }
+@media (max-aspect-ratio: 1/1) { .app.station-view[data-kulisse="lorenbahn"]::before { background-position: 84% bottom; } .app.station-view[data-kulisse="seilbahn"]::before { background-position: 92% bottom; } .app.station-view[data-kulisse="karussell"]::before { background-position: 82% bottom; } .app.station-view[data-kulisse="schneckengarten"]::before { background-position: 76% bottom; } }
+@media (min-aspect-ratio: 1/1) { /* fürs Querformat eigene Bilder: die hohen wurden riesig und unscharf (25.12.) */
+  [data-kulisse="hafen"] { --kulisse: url(bilder/spiel-hafen-quer.webp); }
+  [data-kulisse="keller"] { --kulisse: url(bilder/spiel-keller-quer.webp); }
+  [data-kulisse="stall"] { --kulisse: url(bilder/spiel-stall-quer.webp); }
+  [data-kulisse="putz"] { --kulisse: url(bilder/spiel-putz-quer.webp); }
+  [data-kulisse="baeckerei"] { --kulisse: url(bilder/spiel-baeckerei-quer.webp); }
+}
+.app[data-kulisse] .board { border-color: var(--rahmen, #7B4A24); background-color: var(--rahmen, #7B4A24); outline-color: var(--rand, #4A2A14); box-shadow: 0 7px 0 2px var(--rand, #4A2A14), 0 14px 22px rgba(30, 15, 5, .5); }
+.app[data-kulisse] .say-row { box-shadow: 0 5px 0 #4A2A14, 0 10px 18px rgba(30, 15, 5, .3); }
+/* Text in der Ablage, der sonst direkt auf der Kulisse läge */
+.app[data-kulisse] .tray { position: relative; }
+
+/* ----- Katzen-Disco: echte Kätzchen, Spiegelkugel, DJ Krümel ----- */
+.disco-kugel { width: 58px; height: 58px; margin-left: -29px; top: -14px; border: 2px solid #1E1233; animation: disco-glanz 2.4s linear infinite;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 30%),
+    radial-gradient(circle at 50% 50%, transparent 52%, rgba(30, 18, 51, .55) 72%),
+    repeating-linear-gradient(0deg, rgba(30, 18, 51, .5) 0 1.5px, transparent 1.5px 8px),
+    repeating-linear-gradient(90deg, rgba(30, 18, 51, .5) 0 1.5px, transparent 1.5px 8px),
+    linear-gradient(100deg, #ff7cc4, #ffe37a, #7fe6ff, #c79bff, #ff7cc4);
+  background-size: 100% 100%, 100% 100%, 100% 8px, 8px 100%, 200% 100%;
+  box-shadow: 0 0 22px 6px rgba(255, 150, 220, .6), 0 0 46px 14px rgba(110, 220, 255, .3); }
+.disco-kugel::before { top: -24px; height: 24px; background: #1E1233; }
+@keyframes disco-glanz { to { background-position: 0 0, 0 0, 0 0, 8px 0, -200% 0; } }
+.dk { position: relative; display: block; background: var(--dk) center top / 116% auto no-repeat; }
+.dk-rot { --dk: url(bilder/kaetzchen-rot.png); } .dk-grau { --dk: url(bilder/kaetzchen-grau.png); } .dk-sw { --dk: url(bilder/kaetzchen-sw.png); } .dk-creme { --dk: url(bilder/kaetzchen-creme.png); }
+/* Lehrkraft 24.12.: Die Kätzchen tanzen wirklich. Acht Figuren je Kätzchen in einem Streifen, --b ist die Figur, js/disco.js schaltet sie im Takt */
+.tanz { background-size: 800% 100%; background-position: calc(var(--b, 0) * 100% / 7) 0; background-repeat: no-repeat; }
+.dk.tanz { background-color: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.dk-rot.tanz { background-image: url(bilder/tanz-rot.webp?v=1); } .dk-grau.tanz { background-image: url(bilder/tanz-grau.webp?v=1); } .dk-sw.tanz { background-image: url(bilder/tanz-sw.webp?v=1); } .dk-creme.tanz { background-image: url(bilder/tanz-creme.webp?v=1); }
+.takt-a .tanz { animation: takt-a .23s ease-out both; } .takt-b .tanz { animation: takt-b .23s ease-out both; }
+@keyframes takt-a { from { transform: var(--steht, none) scale(1.1, .88); } 55% { transform: var(--steht, none) scale(.96, 1.06); } to { transform: var(--steht, none); } }
+@keyframes takt-b { from { transform: var(--steht, none) scale(1.1, .88); } 55% { transform: var(--steht, none) scale(.96, 1.06); } to { transform: var(--steht, none); } }
+.disco-gast { inset: 5%; border-radius: 22%; border: 2px solid #1E1233; box-sizing: border-box; animation: none; background: radial-gradient(circle at 50% 70%, #FFF3B8, #FFC93C); box-shadow: 0 0 9px 2px rgba(255, 201, 60, .75); }
+.disco-gast:has(.dk-sw) { background: radial-gradient(circle at 50% 70%, #D9F8FF, #45C8F0); box-shadow: 0 0 9px 2px rgba(69, 200, 240, .75); }
+.disco-gast:has(.dk-creme) { background: radial-gradient(circle at 50% 70%, #EBDDFF, #A66BF0); box-shadow: 0 0 9px 2px rgba(166, 107, 240, .75); }
+.disco-gast:has(.dk-grau) { background: radial-gradient(circle at 50% 70%, #FFE0F0, #FF74B8); box-shadow: 0 0 9px 2px rgba(255, 116, 184, .75); }
+.disco-gast .dk { position: absolute; left: 50%; bottom: 3%; width: 116%; height: auto; aspect-ratio: 210 / 220; --steht: translateX(-50%); transform: var(--steht); transform-origin: 50% 100%; filter: drop-shadow(0 2px 1px rgba(30, 18, 51, .45)); }
+.disco-gast.neu { animation: disco-rein .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.disco-pult { background: rgba(30, 18, 51, .82); border: 3px solid #1E1233; border-radius: 18px; padding: 5px 14px 5px 6px; flex-basis: auto; }
+.disco-dj { width: 84px; height: 81px; margin: 0; background-image: url(bilder/tanz-dj.webp?v=1); background-size: 400% 100%; background-position: calc(var(--b, 0) * 100% / 3) 0; animation: none; transform-origin: 50% 100%; }
+.disco-song { background: none; font-size: 17px; padding: 0; }
+.disco-tanz { flex-wrap: nowrap; gap: 0; min-height: 96px; align-items: flex-end; padding: 8px 12px 4px; border: 3px solid #1E1233; border-radius: 16px; background: linear-gradient(90deg, #ff3fa499, #3fc4ff99, #ffd64099, #ff3fa499), #2A1746; background-size: 300% 100%, 100% 100%; }
+.disco-tanz .disco-katze { flex: 0 1 74px; min-width: 0; height: 80px; animation: none; }
+.disco-tanz .dk { width: 76px; height: 80px; margin-left: 50%; --steht: translateX(-50%); transform: var(--steht); transform-origin: 50% 100%; filter: drop-shadow(0 2px 2px rgba(30, 18, 51, .6)); }
+.disco-tanz .disco-katze:nth-child(even) { translate: 0 -5px; } .disco-tanz .disco-katze:nth-child(odd) { z-index: 1; }
+.disco-leer { align-self: center; color: #fff; font-size: 17px; font-weight: 800; text-shadow: 0 1px 3px #1E1233; }
+
+/* ----- Buchstabenkekse: gebacken statt flach ----- */
+.bk-keks { filter: drop-shadow(0 2px 1px rgba(60, 28, 8, .5)); }
+.bk-teil { box-shadow: 0 4px 0 #4A2A14; background: linear-gradient(#FFFDF6, #F8E6C2); }
+.bk-teil.jetzt { background: linear-gradient(#FFF0A8, #FFD23F); }
+.bk-teil.da { background: linear-gradient(#5BBF7C, #21775C); }
+
+@media (prefers-reduced-motion: reduce) { .disco-kugel { animation: none; } }
+
+/* Feinschliff: Kugel hängt hinter der Sprechblase, DJ und Musikknopf teilen sich eine Zeile, gesperrte Knöpfe bleiben lesbar */
+.app[data-kulisse="disco"] .say-row { position: relative; z-index: 7; }
+.app[data-kulisse="disco"] .board-wrap { margin-top: 20px; }
+.disco-kugel { width: 46px; height: 46px; margin-left: -23px; top: -17px; }
+.disco-tanz { order: 3; }
+.disco-knoepfe { flex-basis: auto; align-self: center; }
+.app[data-kulisse] .btn:disabled { opacity: 1; color: #A08D76; background: #EADFC8; border-color: #A08D76; box-shadow: 0 5px 0 #A08D76; }
+.app[data-kulisse] .tray .btn:disabled { box-shadow: 0 3px 0 #A08D76; }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
+  .app[data-kulisse="disco"] .board-wrap { margin-top: 0; }
+  .app.station-view[data-kulisse="disco"] .board { width: min(calc(100vh - 112px), 58vw, 680px); margin-top: 20px; }
+}
+
+/* ===== Welt des Mäusehafens (Kapitel 2, 23.12.): Brett, Rahmen und Kapitän Flosse von Johannes; Hafenbecken für geschlagene Figuren =====
+   Der Rahmen liegt außerhalb von .board. --hb: Breite samt Rahmen, --hr: Rahmenbreite (auf dem Handy schmaler, damit die Felder groß bleiben). */
+[data-kulisse="mole"] { --kulisse: url(bilder/spiel-mole.webp); }
+[data-welt="hafen"] { --hb: min(98vw, 58vh, 600px); --hr: 17px; --sq-light: #F7ECD3; --sq-dark: #56A3DC; }
+@media (min-width: 700px) { [data-welt="hafen"] { --hr: calc(var(--hb) * .06); } }
+[data-welt="hafen"] .board-wrap { flex-direction: column; align-items: center; padding-left: 0; padding-right: 0; }
+.app.station-view[data-welt="hafen"] .board { flex: none; width: calc(var(--hb) - 2 * var(--hr)); margin: var(--hr) var(--hr) calc(var(--hr) + 8px); border: 0; border-radius: 2px; outline: 0; background: none; box-shadow: none; overflow: visible; }
+.app[data-welt="hafen"] .board::before { content: ''; position: absolute; left: calc(var(--hr) * -1); top: calc(var(--hr) * -1); right: calc(var(--hr) * -1); bottom: calc(var(--hr) * -1); border: var(--hr) solid transparent; border-image: url(bilder/brett-hafen.webp?v=2) 74 / var(--hr) stretch; border-radius: 10px; box-shadow: 0 0 0 3px #4A2A14, 0 6px 0 3px #4A2A14, 0 14px 20px rgba(20, 40, 60, .4); pointer-events: none; }
+.app[data-welt="hafen"] .sq.light { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%23D9BE8C' stroke-width='1.6' opacity='.55'%3E%3Cpath d='M0 14Q50 6 100 15T160 12M0 38Q40 46 90 36T160 42M0 66Q60 58 110 68T160 64M0 92Q50 100 100 90T160 95M0 120Q40 112 95 122T160 117M0 146Q60 152 110 143T160 148'/%3E%3C/g%3E%3C/svg%3E"); }
+.app[data-welt="hafen"] .sq.dark { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%233783BD' stroke-width='1.6' opacity='.55'%3E%3Cpath d='M12 0Q20 50 11 100T15 160M40 0Q32 40 42 90T37 160M68 0Q76 60 66 110T70 160M96 0Q88 50 98 100T93 160M122 0Q130 40 120 95T125 160M148 0Q141 60 150 110T145 160'/%3E%3C/g%3E%3C/svg%3E"); }
+.app[data-welt="hafen"] .co { color: #123A5C !important; }
+.hafenbecken { position: relative; flex: none; box-sizing: border-box; margin: 6px auto 0; height: 50px; width: var(--hb); border: 3px solid #4A2A14; border-radius: 16px; overflow: hidden; background: linear-gradient(#D5EEF8 0 22%, #7CC0E6 22%, #4590C6); box-shadow: 0 4px 0 #4A2A14; }
+.hb-figuren { position: absolute; left: 10px; right: 10px; top: 0; bottom: 0; display: flex; align-items: center; justify-content: flex-start; gap: 2px; }
+.hb-figur { position: relative; flex: 0 1 40px; height: 40px; animation: hb-schwimmt 3s ease-in-out infinite; } .hb-koerper { position: absolute; inset: 0; background: center / contain no-repeat; }
+/* Rettungsring: hintere Hälfte hinter der Figur, vordere davor (bilder/ring-*.webp) */
+.hb-figur.mit-ring { flex-basis: 50px; height: 44px; transform-origin: 50% 75%; animation-name: hb-ring-schwimmt; } .mit-ring .hb-koerper { inset: 2px 0 auto; height: 38px; clip-path: inset(0 0 13% 0); }
+.hb-ring { position: absolute; left: 50%; bottom: 0; width: min(100%, 50px); aspect-ratio: 260 / 149; translate: -50% 0; background: url(bilder/ring-hinten.webp?v=2) center / 100% 100% no-repeat; } .hb-ring.vorn { background-image: url(bilder/ring-vorn.webp?v=2); }
+@keyframes hb-ring-schwimmt { 0%, 100% { transform: translateY(1px) rotate(-5deg); } 50% { transform: translateY(-2px) rotate(5deg); } }
+.hafenbecken:has(.mit-ring) .hb-welle { height: 9px; background-size: 60px 21px; background-position: 0 0; }
+@keyframes hb-schwimmt { 0%, 100% { transform: translateY(2px) rotate(-9deg); } 50% { transform: translateY(-3px) rotate(9deg); } }
+.hb-welle { position: absolute; left: -60px; right: 0; bottom: 0; will-change: transform; /* 25.12.: bewegt sich über transform; mit background-position malte das iPad ständig alles neu, und Figuren blieben sichtbar stehen */ height: 21px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='21'%3E%3Cpath d='M0 7q15-9 30 0t30 0v14H0z' fill='%234590C6' opacity='.88'/%3E%3Cpath d='M0 7q15-9 30 0t30 0' fill='none' stroke='%23E8F8FF' stroke-width='2'/%3E%3C/svg%3E") repeat-x; animation: hb-welle 4s linear infinite; }
+@keyframes hb-welle { to { transform: translateX(60px); } }
+.hb-flug { position: fixed; z-index: 60; pointer-events: none; background: center / 92% no-repeat; }
+.hb-platsch { position: absolute; left: 50%; top: 45%; } .hb-platsch b { position: absolute; width: 8px; height: 11px; margin: -5px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: #EAF9FF; border: 1.5px solid #2F86B8; animation: hb-tropfen .65s ease-out forwards; }
+.hb-platsch b:nth-child(1) { --x: -26px; --y: -12px; } .hb-platsch b:nth-child(2) { --x: -13px; --y: -24px; } .hb-platsch b:nth-child(3) { --x: 0px; --y: -29px; } .hb-platsch b:nth-child(4) { --x: 13px; --y: -24px; } .hb-platsch b:nth-child(5) { --x: 26px; --y: -12px; }
+@keyframes hb-tropfen { 60% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(.5); opacity: 0; } }
+/* Drei Sterne: Flosse hinter der Ergebniskarte, Seifenblasen davor (nehmen keine Tipps an) */
+.hb-flosse { position: fixed; right: max(0px, calc(50vw - 420px)); bottom: 0; width: min(46vw, 34vh, 300px); pointer-events: none; } .hb-flosse img { display: block; width: 100%; }
+.hb-flosse ~ .card { position: relative; z-index: 1; }
+.hb-blase { position: fixed; z-index: 2; pointer-events: none; background: url(bilder/seifenblase.webp?v=1) center / contain no-repeat; }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
+  [data-welt="hafen"] { --hb: min(calc(100vh - 152px), 60vw, 700px); }
+}
+@media (orientation: landscape) and (max-height: 500px) { [data-welt="hafen"] { --hb: min(calc(100vh - 88px), 60vw); --hr: 12px; } .hafenbecken { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hb-figur, .hb-welle { animation: none; } }
+
+/* ===== Welt der Katzenarena (Kapitel 3, 23.12.): Sandplatz, Holzrahmen und eine Tribüne, die sich füllt ===== */
+[data-kulisse="arena"] { --kulisse: url(bilder/spiel-arena.webp); --rahmen: #B4552F; --rand: #4A2A14; }
+[data-welt="arena"] { --sq-light: #FBEBC8; --sq-dark: #D79A5B; --ab: min(96vw, 57vh, 600px); }
+[data-welt="arena"] .board-wrap { flex-direction: column; align-items: center; padding-left: 0; padding-right: 0; }
+.app.station-view[data-welt="arena"] .board { flex: none; width: var(--ab); margin: 0 auto 9px; }
+.app[data-welt="arena"] .co { color: #5A3010 !important; }
+.ar-tribuene { flex: none; box-sizing: border-box; width: var(--ab); height: 62px; margin: 6px auto 0; padding: 0 8px; border: 3px solid #4A2A14; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 0 #4A2A14;
+  background: linear-gradient(transparent 0 44px, #C98347 44px 50px, #8A4E22 50px 52px, #A99378 52px), linear-gradient(#F3B56B, #F9D9A0); }
+.ar-reihe { display: flex; align-items: flex-end; height: 48px; }
+.ar-katze { flex: 0 1 11.1%; min-width: 0; height: 44px; display: flex; align-items: flex-end; justify-content: center; } .ar-katze img { height: 100%; width: auto; max-width: none; } .ar-katze.links img { transform: scaleX(-1); }
+.ar-tribuene.jubel .ar-katze { animation: ar-huepf .42s ease-out 3; animation-delay: calc(var(--i) * 45ms); }
+@keyframes ar-huepf { 40% { transform: translateY(-9px); } }
+.ar-stand { margin: 10px 0 14px; } .ar-stand p { margin: 6px 0 0; font-weight: 700; }
+.ar-stand .ar-reihe { justify-content: center; height: 46px; border-bottom: 6px solid #C98347; border-radius: 0 0 4px 4px; }
+.ar-katze.neu { animation: ar-rein .7s .5s cubic-bezier(.3, 1.5, .6, 1) both; }
+@keyframes ar-rein { from { transform: translate(60px, -70px) rotate(25deg); opacity: 0; } }
+.ar-konfetti { position: fixed; top: 0; z-index: 2; border-radius: 2px; pointer-events: none; }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { [data-welt="arena"] { --ab: min(calc(100vh - 172px), 58vw, 700px); } }
+@media (orientation: landscape) and (max-height: 500px) { [data-welt="arena"] { --ab: min(calc(100vh - 84px), 58vw); } .ar-tribuene { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ar-tribuene.jubel .ar-katze, .ar-katze.neu { animation: none; } }
+.ar-karte { position: absolute; top: 22px; width: 52px; height: 54px; pointer-events: none; display: flex; justify-content: center; } .ar-karte img { height: 100%; width: auto; filter: drop-shadow(0 3px 2px rgba(60, 30, 10, .4)); }
+/* Johannes 26.12.: Die Zuschauer feuern immer wieder an: alle paar Sekunden läuft eine Welle durch die Reihe. */
+.ar-karte img, .ar-tribuene:not(.jubel) .ar-katze { animation: ar-welle 5.6s calc(1s + var(--i) * .16s) infinite; transform-origin: 50% 100%; }
+@keyframes ar-welle { 0%, 23%, 100% { translate: 0 0; scale: 1 1; } 2% { translate: 0 0; scale: 1.1 .86; } 6% { translate: 0 -13px; scale: .95 1.06; } 10% { translate: 0 0; scale: 1.08 .9; } 14% { translate: 0 -9px; scale: .97 1.04; } 18% { translate: 0 0; scale: 1.05 .94; } }
+.ar-ruf { position: absolute; left: 50%; top: -19px; z-index: 1; padding: 0 7px; border: 2px solid #4A2A14; border-radius: 9px; background: #FFFDF6; color: #4A2A14; font-size: 13px; line-height: 17px; white-space: nowrap; opacity: 0; transform: translateX(-50%); transform-origin: 50% 100%; animation: ar-ruf 16.8s calc(1.1s + var(--i) * 5.76s) infinite; }
+@keyframes ar-ruf { 0%, 13%, 100% { opacity: 0; scale: .5; } 1.5%, 10.5% { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .ar-karte img, .ar-tribuene:not(.jubel) .ar-katze { animation: none; } .ar-ruf { display: none; } }
+/* Johannes 26.12.: Siegerpodest als Prüfungsstein der Arena, Namen auf dem Schachrasen gut lesbar */
+.kd-stein.ort.allein, .kd-stein.ort.allein:is(.jetzt, .fertig, .zu) { background: none; border: 0; box-shadow: none; }
+.kd-stein.ort.allein.jetzt::after { bottom: calc(var(--b) * -.08); width: calc(var(--b) * 1.4); height: calc(var(--b) * .8); } .kd-stein.allein ~ .kd-name { z-index: 1; }
+.regel-liste { margin: 8px 0 14px; padding-left: 22px; text-align: left; font-size: 16px; color: var(--muted); } .regel-liste li { margin: 4px 0; }
+
+/* ===== Welt des Königshofs (Kapitel 4, 24.12.): Thronsaal, Marmorbrett mit Goldrand, elf Wachen darunter ===== */
+[data-kulisse="hof"] { --kulisse: url(bilder/spiel-hof.webp); --rahmen: #5B3A8C; --rand: #33204F; }
+[data-welt="hof"] { --sq-light: #FAF4E8; --sq-dark: #B9AB9F; --ab: min(96vw, 55vh, 600px); }
+/* Marmor in Beige und Grau: Lila, Blau, Orange und Grün sind hier die Farben der Angreifer (Punkte in „Der König in Sicherheit“) */
+[data-welt="hof"] .board-wrap { flex-direction: column; align-items: center; padding-left: 0; padding-right: 0; }
+.app.station-view[data-welt="hof"] .board { flex: none; width: var(--ab); margin: 0 auto 9px; }
+.app[data-welt="hof"] .co { color: #3A2359 !important; }
+.ho-reihe { display: flex; justify-content: center; align-items: flex-end; height: 62px; }
+.ho-wache { flex: 0 1 9%; min-width: 0; height: 60px; display: flex; justify-content: center; align-items: flex-end; } .ho-wache img { height: 100%; width: auto; max-width: none; }
+.ho-wache:not(.stramm) { position: relative; } .ho-wache:not(.stramm) img { height: 80%; transform-origin: 50% 100%; transform: rotate(-11deg); filter: grayscale(.75) brightness(1.08); } .ho-wache:not(.stramm):nth-child(even) img { transform: scaleX(-1) rotate(-13deg); }
+.ho-wache:not(.stramm)::after { content: "?"; position: absolute; top: -3px; left: 58%; font: 800 17px/1 system-ui, sans-serif; color: #B3401F; } .ho-wache:not(.stramm):nth-child(even)::after { left: 12%; }
+.ho-garde { flex: none; box-sizing: border-box; width: var(--ab); height: 76px; margin: 6px auto 0; padding: 4px 6px 5px; border: 3px solid #33204F; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 0 #33204F;
+  background: linear-gradient(transparent 0 57px, #E8B84A 57px 59px, #7B52AB 59px), linear-gradient(#CDB79C, #EBDCC3); }
+.ho-garde.gruss .ho-wache.stramm { animation: ho-gruss .4s ease-out 2; animation-delay: calc(var(--i) * 40ms); }
+@keyframes ho-gruss { 45% { transform: translateY(-7px); } }
+.ho-wache.neu { animation: ho-neu .8s .4s cubic-bezier(.3, 1.6, .6, 1) both; }
+@keyframes ho-neu { from { transform: scale(.6) rotate(-14deg); opacity: .3; } }
+.ar-stand .ho-reihe { border-bottom: 5px solid #7B52AB; border-radius: 0 0 4px 4px; }
+.ho-karte { position: absolute; left: 210px; top: 646px; width: 660px; height: 84px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; } .ho-karte .ho-wache { flex: none; height: 82px; filter: drop-shadow(0 3px 2px rgba(40, 20, 60, .4)); }
+@media (max-width: 600px) and (orientation: portrait) { .ho-garde { height: 56px; padding-top: 2px; background: linear-gradient(transparent 0 41px, #E8B84A 41px 43px, #7B52AB 43px), linear-gradient(#CDB79C, #EBDCC3); } .ho-garde .ho-wache { height: 44px; } .ho-garde .ho-wache:not(.stramm)::after { font-size: 13px; top: -2px; } }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { [data-welt="hof"] { --ab: min(calc(100vh - 188px), 58vw, 700px); } }
+@media (orientation: landscape) and (max-height: 500px) { [data-welt="hof"] { --ab: min(calc(100vh - 84px), 58vw); } .ho-garde { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ho-garde.gruss .ho-wache.stramm, .ho-wache.neu { animation: none; } }
+
+/* ----- Erdbeben und Nachbeben (Lehrkraft 24.12.): gerissenes Brett, gemalte Trümmer ----- */
+.item.it-truemmer { padding: .25%; } .item.it-truemmer img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 .35cqw .3cqw rgba(50, 22, 6, .5)); }
+.board[data-riss] .item-layer::before, .board.riss2 .item-layer::after { content: ''; position: absolute; inset: 0; background: url(bilder/brett-riss.webp?v=1) center / 100% 100% no-repeat; opacity: .58; clip-path: inset(0 100% 0 0); transition: clip-path .35s ease-out; }
+.board[data-riss="1"] .item-layer::before { clip-path: inset(0 62% 0 0); }
+.board[data-riss="2"] .item-layer::before { clip-path: inset(0 30% 0 0); }
+.board[data-riss="3"] .item-layer::before, .board.riss2 .item-layer::before { clip-path: inset(0); }
+.board.riss2 .item-layer::after { transform: scaleX(-1) rotate(9deg) scale(.86); opacity: .42; }
+.board.riss2[data-riss="1"] .item-layer::after { clip-path: inset(0 62% 0 0); }
+.board.riss2[data-riss="2"] .item-layer::after { clip-path: inset(0 30% 0 0); }
+.board.riss2[data-riss="3"] .item-layer::after { clip-path: inset(0); }
+.board.purzelt .item.it-truemmer { animation: truemmer-fall .62s cubic-bezier(.3, .1, .4, 1) both; }
+.board.purzelt .item.it-truemmer:nth-child(3n+2) { animation-delay: .16s; } .board.purzelt .item.it-truemmer:nth-child(3n) { animation-delay: .34s; }
+@keyframes truemmer-fall { 0% { transform: translateY(-260%) rotate(-28deg); opacity: 0; } 25% { opacity: 1; } 62% { transform: translateY(0) rotate(4deg) scale(1.1, .86); } 80% { transform: translateY(-10%) rotate(-2deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .board.purzelt .item.it-truemmer { animation: none; } .board .item-layer::before, .board .item-layer::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .takt-a .tanz, .takt-b .tanz, .disco-gast.neu { animation: none; } }
+@media (max-width: 600px) { .app[data-kulisse="disco"] .tray { gap: 6px; } .disco-pult { padding: 2px 10px 0 4px; gap: 7px; } .disco-song { font-size: 15px; white-space: nowrap; } .disco-knoepfe .btn { padding: 8px 10px; font-size: 15px; white-space: nowrap; } .disco-tanz { min-height: 88px; padding: 4px 8px 2px; } }
+
+/* ----- Die Bauernrutsche (Lehrkraft 26.12., js/bauernrutsche.js): --z = Feldbreite, --rb = Breite einer Rutsche in Feldern ----- */
+.br-buehne { --rb: 1.35; --z: min(calc((100vw - 14px) / 5.7), calc((100vh - 330px) / 4.85), 109px); /* 109px: Hochformat, die Spalte ist höchstens 640px breit (iPad hochkant) */ position: relative; width: calc(var(--z) * (3 + 2 * var(--rb))); height: calc(var(--z) * 4.8); margin: 4px auto 0; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.br-brett { position: absolute; left: calc(var(--z) * var(--rb)); top: calc(var(--z) * .72); width: calc(var(--z) * 3); height: calc(var(--z) * 3); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); box-shadow: 0 0 0 5px #7B4A24, 0 0 0 8px #4A2A14, 0 8px 0 7px #4A2A14, 0 16px 20px 6px rgba(30, 15, 5, .4); border-radius: 3px; }
+.br-f { position: relative; border: 0; padding: 0; margin: 0; border-radius: 0; background: var(--sq-light); cursor: pointer; -webkit-appearance: none; appearance: none; min-width: 0; min-height: 0; -webkit-tap-highlight-color: transparent; } .br-f.dunkel { background: var(--sq-dark); }
+.br-f.geht::after { content: ''; position: absolute; left: 41%; top: 41%; width: 18%; height: 18%; border-radius: 50%; background: var(--dot); } .br-buehne.zeigt .br-f.geht::after { left: 32%; top: 32%; width: 36%; height: 36%; background: #2F8F46; }
+.br-f.ziel { box-shadow: inset 0 0 0 calc(var(--z) * .07) #FFC93C, inset 0 0 0 calc(var(--z) * .09) #4A2A14; }
+.br-koenig { position: absolute; left: 0; top: 0; width: 33.333%; height: 33.333%; background: center / 94% no-repeat; transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%)); transition: transform .17s ease-out; pointer-events: none; filter: drop-shadow(0 4px 3px rgba(40, 20, 5, .4)); z-index: 2; }
+.br-koenig.freut { animation: br-freut .32s ease-out; } @keyframes br-freut { 45% { scale: 1.16; } } .br-koenig.nein { animation: br-nein .28s ease-in-out; } @keyframes br-nein { 25% { translate: -7% 0; } 75% { translate: 7% 0; } }
+.br-rutsche { position: absolute; width: calc(var(--z) * var(--rb)); height: calc(var(--z) * .9); top: calc(var(--z) * (.84 + var(--r))); cursor: pointer; filter: drop-shadow(0 5px 4px rgba(40, 20, 5, .35)); -webkit-user-drag: none; } .br-rutsche.rechts { left: calc(var(--z) * (3 + var(--rb))); } .br-rutsche.links { left: 0; transform: scaleX(-1); }
+.br-bauern { position: absolute; inset: 0; pointer-events: none; z-index: 3; } .br-bauer { position: absolute; left: 0; top: 0; width: calc(var(--z) * .74); height: calc(var(--z) * .74); background: center / contain no-repeat; transform-origin: 50% 90%; filter: drop-shadow(0 3px 2px rgba(40, 20, 5, .4)); will-change: transform; }
+/* Heubett unter dem Brett mit acht Plätzen */
+.br-heu { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--z) * .98); pointer-events: none; } .br-heu img { position: absolute; bottom: 0; width: calc(var(--z) * 2.7); height: calc(var(--z) * .98); } .br-heu img:nth-child(1) { left: 0; } .br-heu img:nth-child(2) { right: 0; transform: scaleX(-1); } .br-heu img:nth-child(3) { left: calc(var(--z) * 1.5); }
+.br-nest { position: absolute; left: calc(var(--z) * var(--x)); top: calc(var(--z) * 4.36); width: calc(var(--z) * .5); height: calc(var(--z) * .19); margin-left: calc(var(--z) * -.25); border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #8A5A1C 0 45%, rgba(138, 90, 28, .55) 70%, rgba(138, 90, 28, 0) 100%); pointer-events: none; }
+.br-bauer.sitzt { filter: none; -webkit-mask-image: linear-gradient(#000 80%, transparent 94%); mask-image: linear-gradient(#000 80%, transparent 94%); }
+.br-halm { position: absolute; left: 0; top: 0; width: calc(var(--z) * .16); height: 3px; border-radius: 2px; background: #F2C54B; box-shadow: 0 0 0 1px #8A5A1C; }
+.br-rutsche { transition: filter .4s; } .br-buehne.zu .br-rutsche { filter: grayscale(.8) brightness(.6); }
+.br-baron { position: absolute; left: 50%; top: 0; height: calc(var(--z) * .74); width: auto; margin-left: calc(var(--z) * -.39); pointer-events: none; transition: transform .2s; filter: drop-shadow(0 2px 2px rgba(40, 20, 10, .4)); } .br-baron.rechts { transform: scaleX(-1); } .br-baron.schubst { animation: br-schubst .3s ease-out; } @keyframes br-schubst { 40% { translate: 0 -8%; rotate: -5deg; } }
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { .br-buehne { --z: min(calc((100vh - 92px) / 4.85), calc(60vw / 5.7), 170px); } }
+@media (prefers-reduced-motion: reduce) { .br-koenig, .br-baron { animation: none !important; transition: none; } }
+/* Mäusehafen (Johannes 26.12.): Boote schaukeln in den Wellen, jedes in seinem eigenen Takt; festgebunden am Pfosten */
+.kd-stein.boot img { transform-origin: 50% 100%; transform: translateX(-50%) scale(.5); animation: kd-schaukel 4s ease-in-out infinite; animation-delay: var(--w, 0s); } .kd-stein.boot.jetzt img { filter: drop-shadow(0 0 10px rgba(255, 214, 90, .95)); }
+@keyframes kd-schaukel { 0%, 100% { transform: translateX(-50%) translateY(-1px) rotate(-2deg) scale(.5); } 50% { transform: translateX(-50%) translateY(3px) rotate(2deg) scale(.5); } }
+/* Flosses Schiff liegt hinter dem Kai: Der Kai (hafen-kai) verdeckt den unteren Teil des Rumpfs */
+.kd-kai { position: absolute; width: 420px; height: 170px; max-width: none; pointer-events: none; } .kd-schiff.mit-kai .kd-schiff-wasser { display: none; }
+.kd-schiff.mit-kai .sf-schiff { position: absolute; left: 18px; top: -13px; width: 205px; transform-origin: 50% 90%; animation: kd-schiff-wiegen 5s ease-in-out infinite; } .kd-schiff.mit-kai.lockt { animation: none; }
+@keyframes kd-schiff-wiegen { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg) translateY(2px); } }
+.kd-pfosten { position: absolute; z-index: 1; pointer-events: none; width: 0; height: 0; } .kd-pfosten img { position: absolute; left: -12px; top: -40px; width: 25px; height: auto; } .kd-pfosten svg { position: absolute; left: 0; top: 0; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .kd-stein.boot img, .kd-schiff.mit-kai .sf-schiff { animation: none; } }
+/* Katzen mögen kein Wasser: Schreck und Tropfen am Hafen (js/katzendorf.js nass) */
+.kd-nass { position: absolute; left: 50%; bottom: -2px; width: 104px; height: 110px; margin-left: -52px; visibility: hidden; transform-origin: 50% 96%; } .kd-katze .kd-nass img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.kd-nass b { position: absolute; left: 62%; top: -16px; padding: 1px 9px 2px; border: 2.5px solid #4A2A14; border-radius: 12px 12px 12px 3px; background: #FFFDF6; color: #4A2A14; font-size: 15px; line-height: 19px; }
+.kd-katze.nass > img:first-child { visibility: hidden; } .kd-katze.nass .kd-nass { visibility: visible; }
+.kd-tropfen { position: absolute; z-index: 3; border-radius: 60% 60% 55% 55% / 80% 80% 45% 45%; background: #CFF0FF; border: 1.5px solid #2F7DB8; box-sizing: border-box; pointer-events: none; }
+/* Arena: Das Kätzchen übt kämpfen (js/katzendorf.js kampf, staub) */
+.kd-kampf { position: absolute; left: 50%; bottom: -2px; width: 104px; height: 110px; margin-left: -52px; transform-origin: 50% 96%; } .kd-katze .kd-kampf img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; visibility: hidden; }
+.kd-katze:is(.rennt, .jubelt, .weg) > img:first-child { visibility: hidden; } .kd-katze.rennt .kd-kampf img:first-child, .kd-katze.jubelt .kd-kampf img:last-child { visibility: visible; } .kd-katze.weg::before { visibility: hidden; }
+.kd-staub { position: absolute; z-index: 3; width: 0; height: 0; } .kd-staub i { position: absolute; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #FFF8E8 0 40%, #E9D3A8 78%); border: 2px solid #A67C48; box-sizing: border-box; }
+.kd-staub b { position: absolute; left: 0; top: -4px; white-space: nowrap; font-size: 24px; font-weight: 900; line-height: 1; color: #FFD23F; -webkit-text-stroke: 5px #4A2A14; paint-order: stroke fill; }
+/* Landkarte: Bei den gemalten Orten sitzt das Wappen links unten, damit es kein Haus verdeckt */
+.wk-ort.gemalt .wk-wappen { right: auto; left: -30px; top: 58px; }
+/* Hafenkarte hochkant (Johannes 27.12.): größere Schrift, weil die Karte am Handy verkleinert wird; Flosses Sprechblase bleibt unten stehen, während die Karte rollt */
+.kd-welt.lang { width: auto; height: auto; } .kd-welt.lang .kd-boden { overflow: visible; } .kd-welt.lang .kd-name { font-size: 20px; line-height: 1.08; z-index: 1; } .kd-welt.lang .kd-sterne { font-size: 25px; }
+.kd-welt.lang .kd-haus-schild b { font-size: 20px; } .kd-welt.lang .kd-haus-schild small, .kd-welt.lang .kd-bruecke-zeile { font-size: 16px; } .kd-welt.lang .kd-stein.ort .kd-nr { width: 34px; height: 34px; line-height: 28px; font-size: 19px; }
+.kd-welt.lang .kd-pfosten img { width: 31px; left: -15px; top: -48px; } .kd-welt.lang .kd-land-name small { font-size: 18px; }
+@media (max-width: 699px) { .kd-lang .kd-mira { position: sticky; bottom: 0; z-index: 5; box-sizing: border-box; } }
+/* Königshof, Runde 1 (Johannes 27.12.): Knöpfe unter dem Brett sind auch auf kleinen Handys ohne Scrollen zu sehen (dvh = wirklich sichtbare Höhe, dazu klebt der Knopf am unteren Rand) */
+@supports (height: 100dvh) { @media (max-width: 899px) and (orientation: portrait) { [data-welt="hof"] { --ab: min(96vw, 55vh, 600px, calc(100dvh - 312px)); } [data-welt="hof"]:has(.fd-tafel, .gefahr-legende) { --ab: min(96vw, 55vh, 600px, calc(100dvh - 330px)); } } }
+@media (orientation: portrait) { .app[data-welt="hof"] .tray:has(.btn) { position: sticky; bottom: 8px; z-index: 6; } }
+/* Fischduell: Anzeigetafel mit beiden Königen und ihren Fischen */
+.fd-tafel { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; box-sizing: border-box; width: min(100%, 460px); padding: 6px 10px; border: 3px solid #33204F; border-radius: 14px; background: #FFFDF6; color: #4A2A14; box-shadow: 0 4px 0 #33204F; }
+.fd-tafel strong { font-size: 34px; line-height: 1; font-weight: 900; white-space: nowrap; } .fd-tafel strong i { font-style: normal; margin: 0 5px; color: #B79AD6; }
+.fd-seite { display: grid; grid-template-columns: 40px 1fr; align-items: center; column-gap: 6px; padding: 3px 6px; border-radius: 10px; min-width: 0; } .fd-seite.vorn { background: #FBE3A0; }
+.fd-seite .fd-koenig { grid-row: 1 / 3; width: 40px; height: 40px; } .fd-seite b { font-size: 15px; line-height: 1.1; } .fd-seite span { display: flex; height: 20px; }
+.fd-seite span img { height: 20px; width: auto; margin-right: -4px; } .fd-seite span img.neu { animation: fd-fang .5s cubic-bezier(.3, 1.6, .6, 1); } @keyframes fd-fang { from { transform: translateY(-26px) scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fd-seite span img.neu { animation: none; } }
+/* Gemalte Zeichen der drei Rettungswege vor dem Text: Weglaufen, Schlagen, Dazwischenstellen */
+.app[data-weg] .say { display: block; min-height: 0; align-self: center; }
+.app[data-weg] .say::before { content: ''; display: inline-block; vertical-align: middle; width: 34px; height: 34px; margin: -4px 7px -4px 0; background: url(bilder/rettungswege.webp?v=1) 0 0 / 102px 34px no-repeat; }
+.app[data-weg="schlagen"] .say::before { background-position: -34px 0; } .app[data-weg="dazwischen"] .say::before { background-position: -68px 0; } .app[data-weg="alle"] .say::before { width: 102px; }
+.zaehler-katze { height: 1.5em; width: auto; vertical-align: -.4em; margin-right: 4px; } .zaehler-blitz { height: 1.25em; width: auto; vertical-align: -.28em; margin-right: 4px; } .hearts:has(.zaehler-katze) { flex: none; padding: 2px 10px 2px 6px; font-weight: 700; font-size: 17px; }
+/* Der König in Sicherheit: Farberklärung als helle Tafel mit Punkt und Figur (Johannes 27.12.: war dunkel auf dunkel) */
+.app[data-welt="hof"] .gefahr-legende { gap: 4px 16px; padding: 5px 14px; border: 3px solid #33204F; border-radius: 14px; background: #FFFDF6; color: #4A2A14; box-shadow: 0 4px 0 #33204F; font-size: 16px; font-weight: 800; }
+.app[data-welt="hof"] .gefahr-leg { display: inline-flex; align-items: center; gap: 5px; margin: 0; } .app[data-welt="hof"] .gefahr-leg img { width: 28px; height: 28px; }
+/* Kopfleiste am Handy: Pfoten und Zähler schmaler, dafür der ganze Titel */
+@media (max-width: 460px) { .app[data-welt="hof"] .topbar { gap: 6px; } .app[data-welt="hof"] .topbar .title { font-size: 15.5px; text-overflow: clip; } .app[data-welt="hof"] .topbar > :is(.hearts, .counter, .timer) { padding-left: 7px; padding-right: 7px; font-size: 14.5px; }
+  .app[data-welt="hof"] .topbar > .hearts:not(:has(.zaehler-katze)) { font-size: 13px; letter-spacing: 0; padding: 5px 6px; } .app[data-welt="hof"] .topbar [data-a="testok"] { padding: 4px 7px !important; } }
+@media (max-width: 375px) { .app[data-welt="hof"] .topbar .title { font-size: 14px; } }
+/* Bonuskarten im Königshof: ein Sammelbild mit drei Teilen (tools/hof-bonus/bonus.py) */
+.kd-haus .kd-teil { display: block; height: calc(100% - 56px); aspect-ratio: 340 / 300; max-width: 100%; margin: 0 auto; background: 0 0 / 300% 100% no-repeat; filter: drop-shadow(0 6px 4px rgba(74, 42, 20, .28)); } .kd-haus.zu .kd-teil { filter: grayscale(.7); }
+/* Königsjagd: Tafel mit den Jägern, acht Kronen, Serie und Rekord */
+.kj-tafel { grid-template-columns: auto 1fr auto; } .kj-jaeger { display: flex; } .kj-jaeger img { width: 38px; height: 38px; } .kj-jaeger img + img { margin-left: -10px; }
+.kj-kronen { display: flex; justify-content: center; gap: 3px; min-width: 0; } .kj-kronen i { flex: 0 1 24px; min-width: 0; } .kj-kronen svg { display: block; width: 100%; } .kj-kronen path { fill: #EADFD0; stroke: #B7A48C; stroke-width: 2; stroke-linejoin: round; } .kj-kronen .da path { fill: #F2B33D; stroke: #9A6412; }
+.kj-kronen .neu { animation: fd-fang .5s cubic-bezier(.3, 1.6, .6, 1); } @media (prefers-reduced-motion: reduce) { .kj-kronen .neu { animation: none; } }
+.kj-serie { display: grid; font-size: 14px; font-weight: 700; line-height: 1.25; text-align: right; } .kj-serie b { font-size: 17px; }
+/* Königshof: gemalte Steine aus einem Sammelbild, doppelt groß angelegt wie die Boote */
+.kd-stein.sammel img { transform-origin: 50% 100%; transform: translateX(-50%) scale(.5); } .kd-stein.sammel .kd-nr { right: -4px; bottom: -6px; width: 28px; height: 28px; line-height: 22px; font-size: 16px; z-index: 1; } .kd-stein.sammel.fertig .kd-nr { background: #F2B33D; }
+.kd-welt.lang .ho-karte .ho-wache { flex: 1 1 0; height: 72px; }
+.ho-karte.gruss .ho-wache { animation: ho-gruss .42s ease-out 4; animation-delay: calc(var(--i) * 45ms); }
+/* Das Kätzchen und die viel zu große Krone */
+.kd-krone { position: absolute; left: 50%; top: -37px; width: 68px; height: 68px; margin-left: -34px; visibility: hidden; } .kd-katze .kd-krone img { width: 100%; height: 100%; object-fit: contain; } .kd-katze.gekroent .kd-krone img { visibility: visible; } .kd-krone img, .kd-krone b { visibility: hidden; }
+.kd-krone b { position: absolute; left: 50%; bottom: 100%; padding: 1px 9px 2px; border: 2.5px solid #4A2A14; border-radius: 12px; background: #FFFDF6; color: #4A2A14; font-size: 15px; line-height: 19px; white-space: nowrap; transform: translateX(-50%); } .kd-katze.ruft .kd-krone b { visibility: visible; } .kd-katze:is(.schnuppert, .tatzt, .gekroent) { z-index: 4; }
+/* Mäusehafen: Die Hängebrücke zur nächsten Karte ist im Bild gemalt (tools/hafen-neu/breit.py), der Knopf darüber ist durchsichtig */
+.kd-welt.lang .kd-bruecke.gemalt, .kd-welt.lang .kd-bruecke.gemalt.auf { background: none; box-shadow: none; filter: none; }
+/* Königshof hochkant (Mike 27.12.): drei Steine je Reihe, darum etwas kleinere Schrift */
+.kd-welt.lang.eng .kd-name { font-size: 18px; } .kd-welt.lang.eng .kd-haus-schild { padding: 2px 7px 4px; } .kd-welt.lang.eng .kd-haus-schild b { font-size: 16px; } .kd-welt.lang.eng .kd-haus-schild small { font-size: 14px; } .kd-welt.lang.eng .kd-bruecke { width: 104px; }

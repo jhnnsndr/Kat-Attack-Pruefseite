@@ -72,3 +72,12 @@
 .tk.quer .tk-etage .tk-bild { --g: 38px; margin: 0; } .tk.quer .tk-etage .tk-bild.turm { margin: 0 12px; }
 /* Bei Matt kullert der schwarze König vom Brett (js/turmkarte.js, koenigFaellt) */
 .koenig-kullert { position: fixed; z-index: 19; pointer-events: none; background: center/92% no-repeat; filter: drop-shadow(0 4px 4px rgba(30, 14, 4, .5)); } .piece.gestuerzt { visibility: hidden; }
+/* Bonuslevel auf der Karte (js/turmkarte.js, bonus) und ihre Tafeln (js/turmbonus.js) */
+.tk-welt .tk-bonus { position: absolute; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; } .tk-bonus i { position: absolute; inset: 0; background: url(bilder/turm-bonus.webp?v=1) 0 0 / 200% 100% no-repeat; filter: drop-shadow(0 3px 3px rgba(20, 10, 5, .55)); }
+.tk-bonus.lockt i { filter: drop-shadow(0 0 3px #FFE27A) drop-shadow(0 0 8px #FFC83D); } .tk-bonus.zu i { filter: grayscale(.8) brightness(.5); }
+.tk-welt .tk-name.bonus { width: 128px; border-color: #7A4E12; } .tk-name.bonus small { display: block; font-size: calc(var(--schrift, 15px) * .78); font-weight: 800; line-height: 1.1; color: #9A5B00; } .tk-name.bonus.zu small { color: #5E4E3A; }
+.mf-hand { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 4px 16px 4px 8px; border: 3px solid #4A2A14; border-radius: 14px; background: #FFFDF6; color: #4A2A14; font-weight: 700; box-shadow: 0 4px 0 #2B1A0E; } .mf-hand img { width: 52px; height: 52px; filter: drop-shadow(0 2px 2px rgba(50, 22, 6, .4)); }
+.ts-tafel { grid-template-columns: auto 1fr auto; } .ts-tafel > img { width: 38px; height: 44px; object-fit: contain; } .ts-fenster { display: flex; justify-content: center; align-items: flex-end; gap: 4px; min-width: 0; }
+.ts-fenster i { position: relative; flex: 0 1 20px; height: 28px; box-sizing: border-box; border: 2px solid #4A2A14; border-radius: 10px 10px 2px 2px; background: #3B4A66; } .ts-fenster .an { background: #FFD74A; box-shadow: 0 0 7px #FFC83D; }
+.ts-fenster .ziel::before { content: '★'; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font: 800 13px/13px system-ui, sans-serif; color: #B7A48C; } .ts-fenster .ziel.an::before { color: #E08A00; } .ts-fenster .neu { animation: fd-fang .5s cubic-bezier(.3, 1.6, .6, 1); }
+@media (prefers-reduced-motion: reduce) { .ts-fenster .neu { animation: none; } }

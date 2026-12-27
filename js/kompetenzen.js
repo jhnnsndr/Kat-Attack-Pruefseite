@@ -109,6 +109,8 @@ window.KOMPETENZ = {
   // Kapitel 5
   'k5-mattbilder': { f: 'Mattbilder', kann: 'Du kennst Grundreihenmatt, Todeskuss, Treppenmatt und Matt am Rand.' },
   'k5-flucht': { f: 'Fluchtfelder', kann: 'Du findest alle Fluchtfelder des Königs.' },
+  'k5-mattfalle': { f: 'Matt bauen', kann: 'Du stellst eine Figur so auf, dass der König matt ist.' },
+  'k5-turmsturm': { f: 'Matt in 1', kann: 'Du findest ein Matt in einem Zug auch, wenn die Zeit läuft.' },
   'k5-matt-schach': { f: 'Matt erkennen', kann: 'Du erkennst, ob ein König matt ist oder sich noch retten kann.' },
   'k5-erkennen': { f: 'Matt erkennen', kann: 'Du unterscheidest Matt, Patt und Schach.' },
   'k5-pattfalle': { f: 'Patt vermeiden', kann: 'Du setzt matt, ohne aus Versehen patt zu setzen.' },

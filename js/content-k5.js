@@ -20,6 +20,9 @@ window.KAPITEL5 = {
         einfach: ['Matt am Rand', 'Nur die beiden Könige stehen sich gegenüber, dazu deine Dame oder dein Turm.']
       },
       intro: 'Vier Mattbilder solltest du kennen. Ich zeige sie dir, und du machst jeden Mattzug selbst. Los geht es mit dem Grundreihenmatt: Der König hat sich hinter seinen eigenen Bauern versteckt. Doch jetzt versperren sie ihm den Fluchtweg.' },
+    // Johannes 27.12.: zwei Bonuslevel (js/turmbonus.js), freiwillig, bis zu drei Sterne, für Gold nicht nötig
+    { id: 'k5-mattfalle', bonus: true, ohneGold: true, introFenster: true, titel: 'Mattfalle', gruppe: '1. Stock: Mattbilder', typ: 'mattfalle',
+      intro: 'Bau dem schwarzen König eine Falle! Eine Figur fehlt noch. Tippe auf das Feld, auf dem sie ihn matt setzt.' },
     { id: 'k5-matt-schach', titel: 'Matt oder nur Schach?', gruppe: '2. Stock: Matt oder nicht?', typ: 'pattquiz', arten: ['matt', 'schach'], runden: 6, demo: true, einstieg: ['matt', 'schach'], mattCheck: 3, koenigeErinnern: true,
       // Lehrkraft 14.12.: wieder mit dem Grundreihenmatt anfangen (König hinter seinen Bauern), dann eindeutige Beispiele;
       // das dritte zeigt, warum die Könige nie nebeneinander stehen
@@ -29,6 +32,8 @@ window.KAPITEL5 = {
         ['k7/1Q6/1K6/8/8/8/8/8 b - - 0 1', 'matt', 'Matt! Der schwarze König möchte die Dame schlagen. Aber dann steht er direkt neben dem weißen König, und die Könige stehen nie nebeneinander. Also kann er nicht schlagen und nicht fliehen.']
       ],
       intro: 'Erinnerst du dich an die drei Rettungswege? Wegziehen, schlagen, dazwischenstellen. Hilft keiner davon, ist es Matt. Hilft einer, ist es nur Schach. Und vergiss nicht: Die Könige stehen nie nebeneinander, der König darf also nicht neben den anderen König fliehen. Schwarz ist am Zug: Was ist es?' },
+    { id: 'k5-turmsturm', bonus: true, ohneGold: true, titel: 'Turmsturm', gruppe: '2. Stock: Matt oder nicht?', typ: 'turmsturm', sterne: [3, 6, 10],
+      intro: '60 Sekunden! Setz den König matt, so oft du kannst. Jedes Matt bringt dich ein Stockwerk höher, jeder Fehler eins hinunter.' },
     { id: 'k5-boss', sprecher: 'wolke', titel: 'Prüfung des Mattturms', gruppe: 'Prüfung', typ: 'mate', boss: true,
       intro: 'Fünf Matt-in-1-Aufgaben mit Dame und Turm, ohne Tipps, der erste Zug zählt. Mit 4 richtigen hast du bestanden.' }
   ]

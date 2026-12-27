@@ -44,6 +44,10 @@
     return `<button type="button" class="tk-stein ${art}" data-kd="${t.id}" aria-label="${esc(t.st.titel)}, ${CA.starsOf(t.id)} von 3 Sternen${art === 'zu' ? ' (noch zu)' : ''}" style="left:${x - 44}px;top:${S.y - 85}px"><i style="background-position:${i * 100 / 3}% 0"></i><b>${t.von}</b></button><span class="tk-name ${art}" data-kd="${t.id}" aria-hidden="true" style="left:${S.x - S.dr * 52}px;top:${S.y - [82, 74, 70, 86][i]}px"><b>${esc(t.st.boss ? 'Prüfung' : t.st.titel)}</b><span class="tk-sterne">${art === 'zu' ? '<em>noch zu</em>' : [1, 2, 3].map(j => `<i class="${j <= CA.starsOf(t.id) ? 'da' : ''}">★</i>`).join('')}</span></span>`; };
 // Flosses Flotte kommt heim (Bild: tools/turm/boote.py): x, y = Mitte der Wasserlinie, b = Breite, sp = nach links, w = Anfahrt, d = Verzögerung
   const BOOT = (n, x, y, b, sp, w, d) => `<span class="tk-boot${n ? '' : ' flosse'}"${n ? '' : ' data-flosse="1"'} style="left:${x - b / 2}px;top:${y - b * .79}px;width:${b}px;height:${b * .857}px;--w:${w}px;animation-delay:${d}s"><i class="${sp ? 'sp' : ''}" style="background-position:${n * 50}% 0;animation-delay:${-n * .9}s"></i>${n ? '' : `<em>Ahoi!</em>${[0, 1, 2, 3, 4].map(k => `<u style="animation-delay:${k * .75}s;--g:${10 + k * 5 % 13}px;--q:${(k % 3 - 1) * 16}px"></u>`).join('')}`}</span>`;
+  // Zwei Bonuslevel stehen als gemalte Dinge auf dem Holzboden (Johannes 27.12.): x = Mitte, y = Boden, b = Breite, l = Stockwerk, n = Bild. Bild: tools/turm/bonus.py
+  const BONUS = { 'k5-mattfalle': { x: 366, y: 1226, b: 142, l: 1, n: 0 }, 'k5-turmsturm': { x: 392, y: 694, b: 128, l: 3, n: 1 } };
+  const bonus = () => Object.entries(BONUS).map(([id, B]) => { const st = K.stationen[idx(id)], art = da(id) ? 'fertig' : offen(id) ? 'lockt' : 'zu';
+    return `<button type="button" class="tk-bonus ${art}" data-kd="${id}" aria-label="Bonus: ${esc(st.titel)}, ${CA.starsOf(id)} von 3 Sternen${art === 'zu' ? ' (noch zu)' : ''}" style="left:${B.x - B.b / 2}px;top:${B.y - B.b}px;width:${B.b}px;height:${B.b}px"><i style="background-position:${B.n * 100}% 0"></i></button><span class="tk-name bonus ${art}" data-kd="${id}" aria-hidden="true" style="left:${B.x - 14}px;top:${B.y - B.b * .93}px"><small>★ Bonus</small><b>${esc(st.titel)}</b><span class="tk-sterne">${art === 'zu' ? '<em>noch zu</em>' : [1, 2, 3].map(s => `<i class="${s <= CA.starsOf(id) ? 'an' : ''}">★</i>`).join('')}</span></span>`; }).join('');
   function welt(k, an, hell, ruht) { // k = Stufe des Kätzchens, an(id) = Fackel brennt, hell = Laterne brennt
     const z = ziel(), F = TEILE.filter(t => t.id !== 'k5-boss').map(t => fackel(t, an(t.id))), O = ORT(k), T = z && !hell && !ruht ? teil(z) : null;
     let tritte = '', steine = '', figuren = ''; const erste = TEILE.map(t => t.von);
@@ -52,7 +56,7 @@
     return `<div class="tk-himmel"></div><div class="tk-turm"></div><div class="tk-lichter">${F.map(f => f.licht).join('')}</div>
       <span class="tk-tuer"><i></i></span><div class="tk-laterne" aria-hidden="true"><i class="tk-strahl l"></i><i class="tk-strahl r"></i><i class="tk-glas"></i><i class="tk-schein"></i></div>
       <div class="tk-boote" aria-hidden="true">${BOOT(1, 965, 1480, 235, true, 620, .2)}${BOOT(2, 1140, 1595, 270, true, 760, .5)}${BOOT(0, -45, 1592, 440, false, -820, 0)}</div>
-      ${tritte}${F.map(f => f.stab).join('')}${steine}${figuren}<span class="tk-katze" aria-hidden="true" style="left:${O.x}px;top:${O.y}px;--h:${O.h}px"><img src="bilder/kaetzchen-${kz()}.png?v=1" alt="" draggable="false"></span>`;
+      ${bonus()}${tritte}${F.map(f => f.stab).join('')}${steine}${figuren}<span class="tk-katze" aria-hidden="true" style="left:${O.x}px;top:${O.y}px;--h:${O.h}px"><img src="bilder/kaetzchen-${kz()}.png?v=1" alt="" draggable="false"></span>`;
   }
   function tafel() { // nur die Stockwerke (Johannes 27.12.); die Level öffnet man über die Steine im Turm
     const z = ziel(), fertigE = fertig(), F = STOCK.map(([n], l) => ({ n, l, T: TEILE.find(t => t.l === l) }));
@@ -133,7 +137,7 @@
     const steigt = neu && !neu.st.boss && da(neu.id) && vorher != null && k > vorher && neu.bis > vorher && !ruhig(), erstesLicht = fertig() && !I.seen('k5-karte-laterne') && !ruhig();
     const erstesMal = k === 0 && !I.seen('k5-karte-tuer') && !TEILE.some(t => da(t.id)) && !ruhig(), start = steigt ? neu.von - 1 : erstesLicht ? 17 : k;
     if (steigt) satz = neu.von === neu.bis ? 'Geschafft! Eine Stufe höher!' : `Geschafft! ${neu.bis - neu.von + 1} Stufen höher!`; else if (erstesLicht) satz = 'Geschafft! Jetzt die letzten fünf Stufen!';
-    tuerBlick = erstesMal; ebene = steigt ? neu.l : erstesLicht ? 3 : id && teil(id) && da(id) && !opts.von && !fertig() ? teil(id).l : ebeneVon(k);
+    tuerBlick = erstesMal; ebene = steigt ? neu.l : erstesLicht ? 3 : BONUS[opts.von] ? BONUS[opts.von].l : id && teil(id) && da(id) && !opts.von && !fertig() ? teil(id).l : ebeneVon(k);
     app.classList.remove('station-view', 'wk-view'); app.classList.add('kd-view');
     const W = (window.SPRECHER || {}).wolke, max = K.stationen.length * 3;
     app.innerHTML = `<div class="kd tk"><div class="kd-kopf"><button class="btn kd-zurueck" id="kd-zurueck">‹ Landkarte</button><div class="kd-titel">${K.titel} · <span>Mattturm</span></div><div class="kd-summe">⭐ ${I.sterneKapitel(K)}<i> von </i>${max}</div></div>
@@ -159,7 +163,7 @@
     const p = e.target.closest('[data-ebene]'); if (p) { if (!p.disabled) fahre(+p.dataset.ebene); return; }
     const b = e.target.closest('[data-kd]'); if (!b) return; const id = b.dataset.kd;
     if (!offen(id)) {
-      satz = 'Dieser Stein ist noch zu. Erst der leuchtende Stein!'; $('#kd-mira').textContent = satz; sprich(satz); satz = '';
+      satz = BONUS[id] ? 'Dieses Bonuslevel ist noch zu. Erst der leuchtende Stein!' : 'Dieser Stein ist noch zu. Erst der leuchtende Stein!'; $('#kd-mira').textContent = satz; sprich(satz); satz = '';
       b.classList.remove('wackeln'); void b.offsetWidth; b.classList.add('wackeln'); return;
     }
     lauf++; CA.openStation(ci, idx(id));
@@ -172,13 +176,13 @@
   // ---------- Beim Spielen: Turmwand hinter dem Brett, nach geschaffter Station die Fackel auf der Karte ----------
   // Das Treppenstück neben dem Brett (Kätzchen springt, König kullert, Fackel geht an) kam auf Wunsch von Johannes am 27.12. wieder weg.
   window.TURM = (app, st) => {
-    const t = teil(st.id); if (!t) return {};
+    const t = teil(st.id) || BONUS[st.id]; if (!t) return {};
     app.dataset.kulisse = 'turm'; app.dataset.welt = 'turm'; app.style.setProperty('--ty', ['74%', '55%', '40%', '22%'][t.l]);
     return {};
   };
   // Matt: Der schwarze König kippt um, kullert Reihe für Reihe über das Brett und fällt unten herunter (Johannes 27.12.).
   // Er rollt als Kopie über allem, die echte Figur ist so lange unsichtbar (die Klasse verschwindet beim nächsten Zeichnen). Rückgabe: Dauer in ms, 0 = keine Bewegung.
-  CA.koenigFaellt = (ab = 0) => {
+  CA.koenigFaellt = (ab = 0, tempo = 1) => { // tempo 2 = doppelt so schnell
     const brett = document.querySelector('.app[data-welt="turm"] .board'), k = brett && brett.querySelector('.piece[data-p="k"]'); if (!k || ruhig()) return 0;
     const B = brett.getBoundingClientRect(), K = k.getBoundingClientRect(), g = K.width, r = K.left + g / 2 < B.left + B.width / 2 ? 1 : -1; // r: zur Brettmitte hin
     const n = Math.max(1, Math.round((B.bottom - K.bottom) / g)), tief = innerHeight - K.top + g, F = [], KIPP = 480, REIHE = 150, FALL = 520, ms = KIPP + n * REIHE + FALL;
@@ -191,8 +195,8 @@
     e.style.cssText = `left:${K.left}px;top:${K.top}px;width:${g}px;height:${g}px;background-image:url("${window.PIECE_IMG.k}")`;
     setTimeout(() => {
       if (!k.isConnected) return; k.classList.add('gestuerzt'); document.body.appendChild(e);
-      e.animate(F, { duration: ms, fill: 'forwards' }); setTimeout(() => e.remove(), ms);
+      e.animate(F, { duration: ms / tempo, fill: 'forwards' }); setTimeout(() => e.remove(), ms / tempo);
     }, ab);
-    return ab + ms;
+    return ab + ms / tempo;
   };
 })();

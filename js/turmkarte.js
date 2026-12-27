@@ -176,4 +176,23 @@
     app.dataset.kulisse = 'turm'; app.dataset.welt = 'turm'; app.style.setProperty('--ty', ['74%', '55%', '40%', '22%'][t.l]);
     return {};
   };
+  // Matt: Der schwarze König kippt um, kullert Reihe für Reihe über das Brett und fällt unten herunter (Johannes 27.12.).
+  // Er rollt als Kopie über allem, die echte Figur ist so lange unsichtbar (die Klasse verschwindet beim nächsten Zeichnen). Rückgabe: Dauer in ms, 0 = keine Bewegung.
+  CA.koenigFaellt = (ab = 0) => {
+    const brett = document.querySelector('.app[data-welt="turm"] .board'), k = brett && brett.querySelector('.piece[data-p="k"]'); if (!k || ruhig()) return 0;
+    const B = brett.getBoundingClientRect(), K = k.getBoundingClientRect(), g = K.width, r = K.left + g / 2 < B.left + B.width / 2 ? 1 : -1; // r: zur Brettmitte hin
+    const n = Math.max(1, Math.round((B.bottom - K.bottom) / g)), tief = innerHeight - K.top + g, F = [], KIPP = 480, REIHE = 150, FALL = 520, ms = KIPP + n * REIHE + FALL;
+    const f = (t, x, y, w, easing) => F.push({ transform: `translate(${x}px, ${y}px) rotate(${w * r}deg)`, offset: Math.min(1, t / ms), ...(easing ? { easing } : {}) });
+    f(0, 0, 0, 0); f(110, 0, 0, -9); f(210, 0, 0, 7); f(290, 0, 0, -4, 'ease-in'); f(KIPP, r * g * .22, g * .14, 90);
+    let x = r * g * .22, y = g * .14, w = 90;
+    for (let i = 1; i <= n; i++) { const t = KIPP + i * REIHE; f(t - REIHE / 2, x + r * g * .16, y + g * .3, w + 60); x += r * g * .32; y += g; w += 120; f(t, x, y, w); }
+    f(KIPP + n * REIHE + FALL * .22, x + r * g * .2, y - g * .12, w + 60, 'cubic-bezier(.5, 0, .9, .6)'); f(ms, x + r * g * .8, tief, w + 330);
+    const e = document.createElement('div'); e.className = 'koenig-kullert'; e.setAttribute('aria-hidden', 'true');
+    e.style.cssText = `left:${K.left}px;top:${K.top}px;width:${g}px;height:${g}px;background-image:url("${window.PIECE_IMG.k}")`;
+    setTimeout(() => {
+      if (!k.isConnected) return; k.classList.add('gestuerzt'); document.body.appendChild(e);
+      e.animate(F, { duration: ms, fill: 'forwards' }); setTimeout(() => e.remove(), ms);
+    }, ab);
+    return ab + ms;
+  };
 })();

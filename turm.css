@@ -70,3 +70,5 @@
 .tk-bild.turm { width: 13px; height: 32px; background: url(bilder/turm.webp?v=2) -3px 0 / 18px auto no-repeat; filter: brightness(1.35); }
 .tk-sterne em { font-style: normal; font-size: .72em; font-weight: 700; }
 .tk.quer .tk-etage .tk-bild { --g: 38px; margin: 0; } .tk.quer .tk-etage .tk-bild.turm { margin: 0 12px; }
+/* Bei Matt kullert der schwarze König vom Brett (js/turmkarte.js, koenigFaellt) */
+.koenig-kullert { position: fixed; z-index: 19; pointer-events: none; background: center/92% no-repeat; filter: drop-shadow(0 4px 4px rgba(30, 14, 4, .5)); } .piece.gestuerzt { visibility: hidden; }

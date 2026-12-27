@@ -155,7 +155,11 @@
       if (st.demo) ctx.board.set({ lens: CA.k4.kingLens(pos.s, 'b') }); // die Lupe zeigt, warum
       ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + (P.erkl || ERKL[P.art]), ok ? 'good' : 'bad');
       const w = ctx.tray('<button class="btn primary" style="width:auto;height:auto;min-width:110px">Weiter</button>');
-      w.querySelector('button').addEventListener('click', () => { ctx.tray(null); k++; if (k < st.runden) show(); else ctx.finish(...CA.quizResult(errors, st.runden)); });
+      w.querySelector('button').addEventListener('click', () => {
+        ctx.tray(null); k++; ctx.board.set({ lens: null });
+        const weiter = () => { if (k < st.runden) show(); else ctx.finish(...CA.quizResult(errors, st.runden)); }, faellt = P.art === 'matt' && CA.koenigFaellt ? CA.koenigFaellt() : 0;
+        if (faellt) ctx.later(weiter, faellt); else weiter();
+      });
     }
     ctx.buttons({});
     if (st.demo) vorfuehrung().then(ok => { if (ok) show(); }); else show();
@@ -459,6 +463,7 @@
       if (W.nach) W.nach(n);
       if (!await knopf(ctx, n + 1 < beispiele.length ? 'Weiter' : schluss)) return false;
       b.set({ lens: null });
+      const faellt = CA.koenigFaellt ? CA.koenigFaellt() : 0; if (faellt && !await ctx.wait(faellt)) return false; // erst die Erklärung lesen, dann kullert er
     }
     return true;
   }
@@ -522,7 +527,7 @@
             return { ok: true, blitzKing: true, text: 'Matt!', frage: { text: 'Welches Mattbild war das?', optionen, erklaerung: `Das war ein ${nameOf(motiv)}. ${MB.MOTIVE[motiv].erklaerung}` } };
           }
           const bild = motiv && !['andere', 'leicht'].includes(motiv) && !st.motiv ? ` Das war ein ${nameOf(motiv)}.` : '';
-          return { ok: true, blitzKing: true, text: 'Matt!' + bild };
+          return { ok: true, matt: true, blitzKing: true, text: 'Matt!' + bild };
         }
         if (inCheck(after)) {
           const esc = legalMoves(after)[0];

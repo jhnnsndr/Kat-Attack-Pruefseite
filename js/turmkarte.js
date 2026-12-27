@@ -169,62 +169,11 @@
   const api = { ci, dorf: () => zeige(null), start: () => zeige(null), zeige, finale, landVon: () => 0, anderesLand: () => false, vorab() { }, zielStein: ziel, steinEl: id => $(`#app .tk-stein[data-kd="${id}"]`), steinNr: () => '', wegZwischen: () => null, laufe: () => 0, STUFE, TEILE, stand, ziel, ebene: () => ebene };
   CA.turmkarte = api; CA.karten = CA.karten || {}; CA.karten[ci] = api;
 
-  // ---------- Beim Spielen: ein Stück Treppe neben dem Brett ----------
-  // Je gelöster Aufgabe hüpft das Kätzchen eine Stufe höher, die letzte zündet die Fackel an. Bei jedem Matt kippt der schwarze König um und kullert die Treppe hinunter.
-  const GEO = { quer: { W: 400, H: 270, kz: 74, kg: 62, st: 20 }, flach: { W: 460, H: 116, kz: 50, kg: 44, st: 8, fuss: 22 } };
+  // ---------- Beim Spielen: Turmwand hinter dem Brett, nach geschaffter Station die Fackel auf der Karte ----------
+  // Das Treppenstück neben dem Brett (Kätzchen springt, König kullert, Fackel geht an) kam auf Wunsch von Johannes am 27.12. wieder weg.
   window.TURM = (app, st) => {
     const t = teil(st.id); if (!t) return {};
     app.dataset.kulisse = 'turm'; app.dataset.welt = 'turm'; app.style.setProperty('--ty', ['74%', '55%', '40%', '22%'][t.l]);
-    const n = t.bis - t.von + 1, el = document.createElement('div'); el.className = 'ts'; el.setAttribute('aria-hidden', 'true'); app.appendChild(el);
-    let auf = 0, G, warteschlange = Promise.resolve(), an = false;
-    const FACKEL = '<svg viewBox="0 0 36 100"><path d="M15 98h6l3-60H12z" fill="#7A4B27" stroke="#17121A" stroke-width="2.4"/><path d="M8 32h20l-3 11H11z" fill="#5B5563" stroke="#17121A" stroke-width="2.4" stroke-linejoin="round"/><g class="tk-flamme"><path d="M8 33C2 22 12 18 15 1c11 8 20 20 13 32z" fill="#E8541C" stroke="#7A1F0C" stroke-width="2.2"/><path d="M11 33c-3-8 4-11 6-21 7 6 11 14 7 21z" fill="#FF9A2B"/><path d="M14 33c-2-5 2-7 4-12 4 4 6 8 3 12z" fill="#FFE27A"/></g></svg>';
-    const LAMPE = '<i class="tk-bild" style="--n:3"></i>'; // die gemalte Laterne vom Levelstein der Prüfung
-    const ort = k => { const a = 66, b = G.W - 118, br = (b - a) / n; const y0 = G.H - (G.fuss || 16); return k <= 0 ? [36, G.H - 8] : [a + br * (k - .5), y0 - G.st * k * (6 / n > 1.3 ? 1.2 : 1)]; };
-    const oben = () => ort(n)[1] - 2, koenigX = () => G.W - 66;
-    function male() {
-      const breit = el.clientWidth || 400; G = window.matchMedia && window.matchMedia('(orientation: landscape)').matches ? GEO.quer : GEO.flach;
-      const s = breit / G.W, br = (G.W - 118 - 66) / n; let h = '';
-      for (let k = 1; k <= n; k++) { const [x, y] = ort(k); h += `<i class="ts-stufe${k <= auf ? ' da' : ''}" data-s="${k}" style="left:${x - br / 2}px;top:${y}px;width:${br + 1}px;height:${G.H - y}px"><b>${t.von + k - 1}</b></i>`; if (k > auf) h += `<span class="ts-figur" data-f="${k}" style="left:${x - G.kg * .36}px;top:${y - G.kg * .68}px;width:${G.kg * .72}px;height:${G.kg * .72}px"><img src="${window.PIECE_IMG[FIGUR(t.von + k - 1)]}" alt=""></span>`; }
-      const [kx, ky] = ort(auf), boss = !!t.st.boss, fh = G === GEO.quer ? 104 : 66;
-      el.style.height = G.H * s + 'px';
-      el.innerHTML = `<div class="ts-bild${an ? ' an' : ''}" style="width:${G.W}px;height:${G.H}px;transform:scale(${s})"><i class="ts-schein"></i>${h}<i class="ts-podest" style="left:${G.W - 118}px;top:${oben()}px;height:${G.H - oben()}px"></i>
-        <span class="tk-fackel ts-fackel${an ? ' an' : ''}${boss ? ' lampe' : ''}" style="left:${G.W - (boss ? 44 : 34)}px;top:${oben() - (boss ? fh * .8 : fh * .92)}px;width:${boss ? fh * .5 : fh * .36}px;height:${boss ? fh * .8 : fh}px">${boss ? LAMPE : FACKEL}</span>
-        <span class="ts-koenig" style="left:${koenigX() - G.kg / 2}px;top:${oben() - G.kg * .93}px;width:${G.kg}px;height:${G.kg}px"><img src="${window.PIECE_IMG.k}" alt=""></span>
-        <span class="ts-katze" style="left:${kx}px;top:${ky + 2}px;--h:${G.kz}px"><img src="bilder/kaetzchen-${kz()}.png?v=1" alt=""></span></div>`;
-    }
-    const da = () => el.isConnected, q = s => el.querySelector(s), still = () => ruhig() || !el.animate;
-    const dann = f => { warteschlange = warteschlange.then(() => (da() ? f() : null)).catch(() => {}); return warteschlange; };
-    function zuende() { if (an) return; an = true; const b = q('.ts-bild'), f = q('.ts-fackel'), i = q('.ts-katze img'); b.classList.add('an'); f.classList.add('an', 'neu'); if (!still()) i.src = `bilder/kz-${kz()}-jubelt.webp?v=1`; }
-    async function hoch(z) {
-      while (auf < Math.min(n, z) && da()) {
-        const a = ort(auf), b = ort(++auf), e = q('.ts-katze'), s = q(`[data-s="${auf}"]`); e.style.left = b[0] + 'px'; e.style.top = b[1] + 2 + 'px'; if (s) s.classList.add('da');
-        const f = q(`[data-f="${auf}"]`); if (f) { if (still()) f.remove(); else { const weg = []; for (let k = auf; k >= 0; k--) weg.push(ort(k)); weg.push([-G.kg, G.H - 12]); setTimeout(() => f.remove(), purzle(f, weg, G.kg * .7, 90) + 30); } }
-        if (!still()) { const dx = a[0] - b[0], dy = a[1] - b[1]; e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: `translate(${dx * .45}px, -24px)`, offset: .5, easing: 'ease-in' }, { transform: 'none' }], { duration: 340, easing: 'ease-out' }); await warte(360); }
-      }
-      if (auf >= n) zuende();
-    }
-    async function koenigFaellt() {
-      const e = q('.ts-koenig'); if (!e || still()) return;
-      const x0 = koenigX(), y0 = oben(), F = [{ transform: 'none', offset: 0 }, { transform: 'rotate(9deg)', offset: .07 }, { transform: 'rotate(-7deg)', offset: .13 }, { transform: `translate(${-G.kg * .3}px, ${G.kg * .16}px) rotate(-88deg)`, offset: .25 }];
-      let dreh = -88; const S = []; for (let k = n; k >= 0; k--) S.push(ort(k)); S.push([-G.kg, G.H - 12]);
-      S.forEach(([x, y], i) => { const o = .25 + .72 * (i + 1) / S.length; dreh -= 125; F.push({ transform: `translate(${(x + (i ? S[i - 1][0] : x0)) / 2 - x0}px, ${Math.min(y, i ? S[i - 1][1] : y0) - y0 - 9}px) rotate(${dreh + 62}deg)`, offset: o - .36 / S.length }, { transform: `translate(${x - x0}px, ${y - y0 + G.kg * .2}px) rotate(${dreh}deg)`, offset: Math.min(.999, o) }); });
-      const a = e.animate(F, { duration: 700 + 150 * S.length, easing: 'linear', fill: 'forwards' }), c = q('.ts-katze');
-      const nah = .25 + .72 * (n - auf) / S.length; setTimeout(() => { if (da() && c.isConnected) c.animate([{ transform: 'none' }, { transform: `translateY(${-G.kg * .95}px)`, offset: .45 }, { transform: 'none' }], { duration: 460, easing: 'ease-in-out' }); }, Math.max(0, (700 + 150 * S.length) * nah - 200)); // das Kätzchen hüpft über ihn weg
-      await warte(720 + 150 * S.length);
-      if (!da()) return; a.cancel(); e.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { delay: 300, duration: 350, fill: 'backwards' });
-    }
-    let neu = 0; const anpassen = () => { if (!da()) return window.removeEventListener('resize', anpassen); clearTimeout(neu); neu = setTimeout(() => dann(male), 150); }; window.addEventListener('resize', anpassen);
-    male(); requestAnimationFrame(() => { if (da()) male(); });
-    let zahl = 0;
-    CA.turmspiel = { matt: () => { if (da()) dann(koenigFaellt); }, geloest: k => { if (!da()) return; zahl = k || zahl + 1; const z = zahl; dann(() => hoch(z)); }, stelle: k => { zahl = auf = Math.min(n - 1, k); male(); }, stand: () => auf, an: () => an, fertig: () => warteschlange };
-    return {
-      fertig(sterne) {
-        if (!sterne) return; dann(() => hoch(n));
-        setTimeout(() => {
-          const o = [...document.querySelectorAll('.overlay')].pop(), karte = o && o.querySelector('.card'), row = karte && karte.querySelector('.row'); if (!row) return;
-          const z = document.createElement('div'); z.className = 'ar-stand ts-stand'; z.innerHTML = `<span class="tk-fackel${t.st.boss ? ' lampe' : ' an neu'}">${t.st.boss ? LAMPE : FACKEL}</span><p>${t.st.boss ? 'Jetzt noch hinauf zum Licht!' : 'Die Fackel brennt!'}</p>`; karte.insertBefore(z, row);
-        }, 0);
-      }
-    };
+    return {};
   };
 })();

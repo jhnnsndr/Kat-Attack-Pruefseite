@@ -92,7 +92,7 @@
       if (busy || found.has(q)) return;
       if (need.has(q)) {
         found.add(q); pos.draw(marks());
-        if (found.size === need.size) { busy = true; k++; if (CA.turmspiel) CA.turmspiel.geloest(k); ctx.say('Richtig, alle Fluchtfelder gefunden!', 'good'); ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(fehlerIn.size, st.runden, true)); }, 1400); }
+        if (found.size === need.size) { busy = true; k++; ctx.say('Richtig, alle Fluchtfelder gefunden!', 'good'); ctx.later(() => { if (k < st.runden) load(); else ctx.finish(...CA.quizResult(fehlerIn.size, st.runden, true)); }, 1400); }
         else ctx.say(`Gut! Noch ${need.size - found.size}.`, 'good');
         return;
       }
@@ -151,7 +151,7 @@
     }
     function answer(a) {
       ctx.tray(null);
-      const ok = a === P.art; if (!ok) errors++; else if (CA.turmspiel) { if (a === 'matt') CA.turmspiel.matt(); CA.turmspiel.geloest(); }
+      const ok = a === P.art; if (!ok) errors++;
       if (st.demo) ctx.board.set({ lens: CA.k4.kingLens(pos.s, 'b') }); // die Lupe zeigt, warum
       ctx.say((ok ? 'Richtig! ' : 'Nicht ganz. ') + (P.erkl || ERKL[P.art]), ok ? 'good' : 'bad');
       const w = ctx.tray('<button class="btn primary" style="width:auto;height:auto;min-width:110px">Weiter</button>');
@@ -421,7 +421,6 @@
   }
   // Ein Beispiel: Stellung zeigen und erklären, dann leuchten Figur und Zielfeld, das Kind zieht selbst, dann „Matt!“
   async function gefuehrt(ctx, beispiele, schluss, ab = 0, W = {}) { // ab: ab welchem Beispiel; W.vor(n) vor, W.nach(n) nach jedem Beispiel
-    const turm = CA.turmspiel || {};
     const pos = position(ctx), b = ctx.board;
     for (let n = ab; n < beispiele.length; n++) {
       if (W.vor && !await W.vor(n)) return false;
@@ -440,7 +439,7 @@
           if (from === von && to === nach) {
             fertig = true; clearInterval(stop); ctx.select(() => false);
             const m = legalMoves(pos.s).find(x => x.from === von && x.to === nach);
-            pos.apply(m); pos.draw(); if (turm.matt) turm.matt();
+            pos.apply(m); pos.draw();
             if (B.ohneCheck || !B.weg) { b.set({ lens: CA.k4.kingLens(pos.s, 'b') }); ctx.say(B.matt, 'good'); }
             else ctx.say('Schach! Ist das schon Matt? Das prüfen wir jetzt zusammen.', 'good');
             res(true); return;
@@ -457,7 +456,7 @@
       });
       if (!ok) return false;
       if (!B.ohneCheck && B.weg) { if (!await knopf(ctx, 'Prüfen')) return false; if (!await mattCheck(ctx, pos, B)) return false; }
-      if (turm.geloest) turm.geloest(n + 1); if (W.nach) W.nach(n);
+      if (W.nach) W.nach(n);
       if (!await knopf(ctx, n + 1 < beispiele.length ? 'Weiter' : schluss)) return false;
       b.set({ lens: null });
     }
@@ -467,7 +466,6 @@
   // Alle Mattbilder in einer Station (Johannes 27.12.): Jedes Bild stellt sich vor; der Stand bleibt gespeichert, bis alle geschafft sind
   async function mattbilder(ctx, st) {
     const liste = st.erklaeren.flatMap(m => GEFUEHRT[m].map((B, i) => ({ ...B, bild: m, erstes: i === 0 }))), P = CA.progress(), ab = Math.min(liste.length - 1, Math.max(0, Math.round(Number(P.mattbild)) || 0));
-    if (ab && CA.turmspiel) CA.turmspiel.stelle(ab);
     const ok = await gefuehrt(ctx, liste, 'Verstanden', ab, {
       async vor(n) { if (!liste[n].erstes || !n) return true; const [name, text] = st.einleitung[liste[n].bild]; const k = await ctx.overlay(`<h3>${name}</h3><p>${text}</p>`, ['Los!']); return ctx.alive() && k >= 0; },
       nach(n) { P.mattbild = n + 1 < liste.length ? n + 1 : 0; CA.store.save(P); }
@@ -524,7 +522,6 @@
             return { ok: true, blitzKing: true, text: 'Matt!', frage: { text: 'Welches Mattbild war das?', optionen, erklaerung: `Das war ein ${nameOf(motiv)}. ${MB.MOTIVE[motiv].erklaerung}` } };
           }
           const bild = motiv && !['andere', 'leicht'].includes(motiv) && !st.motiv ? ` Das war ein ${nameOf(motiv)}.` : '';
-          if (CA.turmspiel) { CA.turmspiel.matt(); CA.turmspiel.geloest(); }
           return { ok: true, blitzKing: true, text: 'Matt!' + bild };
         }
         if (inCheck(after)) {

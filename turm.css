@@ -56,22 +56,10 @@
 .tk.quer .tk-etagen { display: flex; flex-direction: column-reverse; } .tk.quer .tk-etage { min-height: 48px; font-size: 16px; display: flex; align-items: center; gap: 8px; padding: 0 7px; } .tk.quer .tk-weiter { font-size: 15px; height: auto; padding: 9px 6px; }
 @media (max-height: 480px) and (orientation: landscape) { .tk.quer .tk-tafel { top: 64px; right: 8px; width: 170px; padding: 7px; gap: 5px; } .tk.quer .tk-etage { min-height: 36px; font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .tk-welt.sanft, .tk-licht, .tk-turm { transition: none; } .tk-tritt.jetzt, .tk-stein.jetzt, .tk-fackel.an .tk-flamme, .tk-strahl, .hell .tk-boot, .tk-boot i, .hell .tk-boot u { animation: none; } }
-/* ---------- Beim Spielen im Mattturm: Turmwand hinten, neben dem Brett ein Stück Treppe ---------- */
+/* ---------- Beim Spielen im Mattturm: Turmwand hinten ---------- */
 [data-kulisse="turm"] { --kulisse: none; --rahmen: #7A4E2A; --rand: #2B1A0E; }
+[data-welt="turm"] > .board-wrap { align-items: flex-start; } /* sonst drückt Safari (iPad hochkant) das Brett auf seinen Rahmen zusammen */
 .app.station-view[data-kulisse="turm"]::before { inset: -12px; background: url(bilder/turm.webp?v=2) 50% var(--ty, 60%) / max(190vw, 1500px) auto no-repeat #57698F; background-blend-mode: multiply; filter: blur(4px) brightness(.8); }
-.ts { box-sizing: border-box; position: relative; overflow: hidden; border: 3px solid #2B1A0E; border-radius: 16px; background: #1C1822; box-shadow: 0 4px 0 #2B1A0E; }
-.ts-bild { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: linear-gradient(rgba(18, 14, 30, .5), rgba(18, 14, 30, .5)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56'%3E%3Cpath fill='%2368503F' d='M0 0h96v56H0z'/%3E%3Cg fill='%237B6050' stroke='%23302219' stroke-width='2'%3E%3Crect x='2' y='2' width='44' height='24' rx='5'/%3E%3Crect x='50' y='2' width='44' height='24' rx='5'/%3E%3Crect x='-22' y='30' width='44' height='24' rx='5'/%3E%3Crect x='26' y='30' width='44' height='24' rx='5'/%3E%3Crect x='74' y='30' width='44' height='24' rx='5'/%3E%3C/g%3E%3C/svg%3E"); }
-.ts-schein { position: absolute; right: -170px; top: -170px; width: 640px; height: 460px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 190, 80, .8), rgba(255, 160, 60, .4) 45%, transparent); opacity: 0; transition: opacity .9s; } .ts-bild.an .ts-schein { opacity: 1; }
-.ts-stufe, .ts-podest { position: absolute; box-sizing: border-box; background: linear-gradient(#B47A41 0 24px, #6B4122 24px); border: 2px solid #24130A; border-radius: 4px 4px 0 0; box-shadow: inset 0 3px 0 rgba(255, 214, 150, .5); } .ts-podest { width: 124px; }
-.ts-stufe b { position: absolute; left: 0; right: 0; top: 4px; text-align: center; font: 800 15px/18px system-ui, sans-serif; color: #2B170B; } .ts-stufe.da { background: linear-gradient(#F2B33D 0 24px, #8A5429 24px); }
-.ts-fackel { position: absolute; z-index: 1; } .ts-fackel svg { width: 100%; height: 100%; } .lampe.an { filter: drop-shadow(0 0 14px #FFD85A); }
-.ts-koenig, .ts-figur { position: absolute; z-index: 2; } .ts-koenig img, .ts-figur img, .tk-figur img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 1.5px #F3DDB8) drop-shadow(0 0 1px #F3DDB8); }
-.ts-katze { position: absolute; z-index: 3; width: 0; height: 0; } .ts-katze img { position: absolute; bottom: 0; left: 0; height: var(--h); width: auto; max-width: none; transform: translateX(-50%); }
-.ts-stand { display: flex; align-items: center; justify-content: center; gap: 10px; } .ts-stand .tk-fackel { position: relative; width: 26px; height: 60px; } .ts-stand .lampe { width: 38px; } .ts-stand svg { width: 100%; height: 100%; } .ts-stand p { margin: 0; }
-@media (orientation: portrait) { .ts { width: min(96%, 600px); margin: 10px auto 8px; order: 9; } .ts-stufe, .ts-podest { background: linear-gradient(#B47A41 0 20px, #6B4122 20px); } .ts-stufe b { top: 2px; } }
-@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) { .ts { grid-column: 2; grid-row: 4; align-self: end; margin: 14px 12px 16px 0; } .app.station-view[data-welt="turm"] > .actions { margin-bottom: 0; } }
-@media (orientation: landscape) and (max-height: 500px) { .ts { display: none; } }
-@media (prefers-reduced-motion: reduce) { .ts-schein { transition: none; } }
 .tk-figur { width: 34px; height: 34px; z-index: 2; pointer-events: none; }
 @media (max-width: 460px) and (orientation: portrait) { .tk-etagen { gap: 5px; } .tk-etage { font-size: 12px; padding-left: 0; padding-right: 0; letter-spacing: -.2px; } }
 .tk.finale { pointer-events: none; }
@@ -82,4 +70,3 @@
 .tk-bild.turm { width: 13px; height: 32px; background: url(bilder/turm.webp?v=2) -3px 0 / 18px auto no-repeat; filter: brightness(1.35); }
 .tk-sterne em { font-style: normal; font-size: .72em; font-weight: 700; }
 .tk.quer .tk-etage .tk-bild { --g: 38px; margin: 0; } .tk.quer .tk-etage .tk-bild.turm { margin: 0 12px; }
-.lampe .tk-bild { display: block; --g: 100%; width: 100%; height: 100%; background-size: auto; } .ts-fackel.lampe .tk-bild, .ts-stand .lampe .tk-bild { position: absolute; left: 50%; bottom: 0; --g: 96px; width: 96px; height: 76px; margin-left: -48px; background-size: 384px auto; filter: grayscale(.75) brightness(.6); } .ts-stand .lampe .tk-bild { --g: 66px; width: 66px; height: 53px; margin-left: -40px; background-size: 264px auto; filter: none; opacity: .95; } .ts-fackel.lampe.an .tk-bild { filter: none; }

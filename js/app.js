@@ -981,6 +981,8 @@
         // Befund C-18: Erst die Ergebniskarte mit den Sternen, dann die Abschlussszene. Danach geht es zur Übersicht;
         // die Ankunft im nächsten Ort kommt, wenn das Kind dort die erste Station öffnet (nicht gleich hinterher).
         const endeSzene = st.boss && stars > 0 && !seen(ch.id + '-ende') && choice !== 'Nochmal';
+        // Johannes 27.12.: Im Mattturm steigt das Kätzchen erst ganz hinauf, das Licht geht an und man sieht den ganzen Turm; dann beginnt die Geschichte
+        if (endeSzene && imDorf(ci, opts) && karteVon(ci).finale) { await karteVon(ci).finale(); if (!alive()) return; }
         if (endeSzene) { await showScene(ch.id, 'ende', alive); markSeen(ch.id + '-ende'); if (!alive()) return; }
         // Lehrkraft 20.12. (K.-o.-Turnier): Szene nach einer gewonnenen Runde, z. B. „Der Baron wirft Krümel raus“
         if (st.nachSzene && stars > 0 && !seen(ch.id + '-' + st.nachSzene) && choice !== 'Nochmal') { await showScene(ch.id, st.nachSzene, alive); markSeen(ch.id + '-' + st.nachSzene); if (!alive()) return; }

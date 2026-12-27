@@ -67,3 +67,5 @@
 @media (prefers-reduced-motion: reduce) { .ts-schein { transition: none; } }
 .tk-figur { width: 34px; height: 34px; z-index: 2; pointer-events: none; }
 @media (max-width: 460px) and (orientation: portrait) { .tk-etagen { gap: 5px; } .tk-etage { font-size: 12px; padding-left: 0; padding-right: 0; letter-spacing: -.2px; } }
+.tk.finale { pointer-events: none; }
+.tk.finale .tk-tafel { display: none; }

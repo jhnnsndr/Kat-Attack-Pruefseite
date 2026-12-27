@@ -110,7 +110,7 @@
   async function laterne() { // nach der Prüfung, einmal: die letzten fünf Stufen, das Licht, die Boote
     const nummer = ++lauf, gilt = () => nummer === lauf && !!$('#app .tk-welt'); I.markSeen('k5-karte-laterne');
     await warte(700); if (!gilt()) return; await huepfe(17, 22, gilt); if (!gilt()) return;
-    stelle(22); $('#app .tk-welt').classList.add('hell'); pose('jubelt'); satz = ''; $('#kd-mira').textContent = text(); kamera(true); sprich(text()); $('#app .tk-stein[data-kd="k5-boss"]').className = 'tk-stein fertig'; await warte(1500); if (!gilt()) return; ebene = GANZ; tafelNeu(); kamera(true); await warte(2600); if (gilt()) pose('');
+    stelle(22); $('#app .tk-welt').classList.add('hell'); pose('jubelt'); satz = ''; $('#kd-mira').textContent = text(); kamera(true); sprich(text()); $('#app .tk-stein[data-kd="k5-boss"]').className = 'tk-stein fertig'; await warte(1500); if (!gilt()) return; ebene = GANZ; tafelNeu(); kamera(true); await warte(3400); if (gilt()) pose('');
   }
   async function tuer() { // Kapitelanfang: draußen vor der Tür, die Tür geht auf, das Kätzchen geht hinein
     const nummer = ++lauf, gilt = () => nummer === lauf && !!$('#app .tk-welt'), e = katze(); I.markSeen('k5-karte-tuer');
@@ -143,8 +143,14 @@
     male(false, start, steigt ? neu.id : erstesLicht ? 'k5-boss' : undefined);
     if (tuerBlick) { const e = katze(); e.style.left = '512px'; e.style.top = '1888px'; e.style.setProperty('--h', '100px'); }
     window.scrollTo(0, 0); sprich(text());
-    if (steigt) steige(neu, start); else if (erstesLicht) laterne();
+    if (steigt) steige(neu, start); else if (erstesLicht) lichtFertig = laterne();
     (async () => { const n = lauf; if (!I.seen('k5-start')) { await I.showScene('k5', 'start'); I.markSeen('k5-start'); } if (erstesMal && lauf === n && $('#app .tk-welt')) tuer(); })();
+  }
+  // Nach der Prüfung (js/app.js): die Karte mit dem letzten Aufstieg zeigen; fertig, wenn der ganze Turm mit Licht und Booten zu sehen ist
+  let lichtFertig = null;
+  async function finale() {
+    lichtFertig = null; zeige(null); const k = $('#app .tk'); if (k) { k.classList.add('finale'); kamera(false); } // solange nichts antippen
+    await (lichtFertig || warte(ruhig() ? 300 : 1500));
   }
   function klick(e) {
     if (e.target.closest('#tk-weiter')) { lauf++; return CA.showHome(); }
@@ -158,7 +164,7 @@
   }
   let zeit = null; window.addEventListener('resize', () => { clearTimeout(zeit); zeit = setTimeout(() => { if ($('#app .tk-welt')) kamera(false); }, 120); });
 
-  const api = { ci, dorf: () => zeige(null), start: () => zeige(null), zeige, landVon: () => 0, anderesLand: () => false, vorab() { }, zielStein: ziel, steinEl: id => $(`#app .tk-stein[data-kd="${id}"]`), steinNr: () => '', wegZwischen: () => null, laufe: () => 0, STUFE, TEILE, stand, ziel, ebene: () => ebene };
+  const api = { ci, dorf: () => zeige(null), start: () => zeige(null), zeige, finale, landVon: () => 0, anderesLand: () => false, vorab() { }, zielStein: ziel, steinEl: id => $(`#app .tk-stein[data-kd="${id}"]`), steinNr: () => '', wegZwischen: () => null, laufe: () => 0, STUFE, TEILE, stand, ziel, ebene: () => ebene };
   CA.turmkarte = api; CA.karten = CA.karten || {}; CA.karten[ci] = api;
 
   // ---------- Beim Spielen: ein Stück Treppe neben dem Brett ----------
@@ -214,7 +220,7 @@
         if (!sterne) return; dann(() => hoch(n));
         setTimeout(() => {
           const o = [...document.querySelectorAll('.overlay')].pop(), karte = o && o.querySelector('.card'), row = karte && karte.querySelector('.row'); if (!row) return;
-          const z = document.createElement('div'); z.className = 'ar-stand ts-stand'; z.innerHTML = `<span class="tk-fackel an neu${t.st.boss ? ' lampe' : ''}">${t.st.boss ? LAMPE : FACKEL}</span><p>${t.st.boss ? 'Wolkes Laterne leuchtet wieder!' : 'Die Fackel brennt!'}</p>`; karte.insertBefore(z, row);
+          const z = document.createElement('div'); z.className = 'ar-stand ts-stand'; z.innerHTML = `<span class="tk-fackel${t.st.boss ? ' lampe' : ' an neu'}">${t.st.boss ? LAMPE : FACKEL}</span><p>${t.st.boss ? 'Jetzt noch hinauf zum Licht!' : 'Die Fackel brennt!'}</p>`; karte.insertBefore(z, row);
         }, 0);
       }
     };

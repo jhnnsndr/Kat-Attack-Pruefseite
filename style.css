@@ -938,7 +938,7 @@ body { background: var(--bg); background-image: radial-gradient(#2a9d8f17 1px, t
 .home.zimmer .mein-kaetzchen[data-haltung=lang] { aspect-ratio: 480 / 230; }
 .home.zimmer .mein-kaetzchen .kz-figur { position: absolute; left: 0; right: 0; bottom: 0; width: auto; }
 .mein-kaetzchen .kz-figur > img { clip-path: inset(0 0 0 0); transition: clip-path .15s .1s; }
-.mein-kaetzchen[data-platz=karton] .kz-figur > img { clip-path: inset(0 0 34% 0); transition-delay: .4s; }
+.mein-kaetzchen[data-platz=karton] .kz-figur > img { clip-path: inset(0 0 20% 0); transition-delay: .4s; }
 .mein-kaetzchen[data-platz=karton] .kz-trage.pfote { bottom: 40%; right: -4%; }
 .mein-kaetzchen.huepft .kz-figur { animation: kz-huepf .6s ease-in-out; }
 @keyframes kz-huepf { 0% { transform: scale(1.06, .9); } 45% { transform: translateY(-34%) scale(.96, 1.06); } 88% { transform: translateY(0) scale(1.06, .92); } 100% { transform: none; } }
@@ -1398,7 +1398,7 @@ body:has(.station-view) { background: radial-gradient(120% 90% at 30% 20%, #FDF3
   .zimmer .karton { left: 43%; bottom: 11%; width: 17.5%; } .kiste-name { left: 51.9%; bottom: 19.9%; font-size: min(3.25cqw, calc(10.4cqw / (var(--n) * .6))); }
   .home.zimmer .mein-kaetzchen[data-platz=karton] { left: 51.75%; bottom: 15.7%; width: 10.2%; }
   .home.zimmer .mein-kaetzchen[data-platz=bank] { left: 52%; bottom: 36.4%; width: 10%; } .home.zimmer .mein-kaetzchen[data-platz=bank][data-haltung=rolle] { left: 51.5%; bottom: 36%; width: 14.5%; }
-  .home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 10%; bottom: 74.2%; width: 13%; } .home.zimmer .mein-kaetzchen[data-platz=sessel] { left: 17%; bottom: 13.4%; width: 9%; }
+  .home.zimmer .mein-kaetzchen[data-platz=schrank] { left: 10%; bottom: 74.2%; width: 13%; } .home.zimmer .mein-kaetzchen[data-platz=schrank][data-haltung=sitzt] { width: 10.4%; } .home.zimmer .mein-kaetzchen[data-platz=sessel] { left: 17%; bottom: 13.4%; width: 9%; }
   .zi-baum { left: 68%; top: auto; bottom: 11%; width: 15%; } .home.zimmer .mein-kaetzchen[data-platz=baum] { left: 72.8%; bottom: 33.2%; width: 8%; } .home.zimmer .mein-kaetzchen[data-platz=baum][data-haltung=rolle] { bottom: 32.6%; width: 10.6%; } .home.zimmer .mein-kaetzchen[data-platz=maus] { left: 77%; bottom: 13%; width: 9%; } .home.zimmer .mein-kaetzchen[data-platz=wolle] { left: 50.4%; bottom: 3%; width: 9.4%; } .home.zimmer .mein-kaetzchen[data-platz=wolle2] { left: 75.6%; bottom: 3%; width: 9.4%; } .home.zimmer .mein-kaetzchen.tatzt { width: 12%; }
   .zi-maus { left: 67.1%; top: 70.2%; width: 3.6%; } .zi-lampe { left: 74.5%; top: 6%; width: 9%; height: 15%; }
   .zi-sonne { -webkit-mask: radial-gradient(ellipse 28% 12% at 49% 87%, #000 35%, transparent); mask: radial-gradient(ellipse 28% 12% at 49% 87%, #000 35%, transparent); }
